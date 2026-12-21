@@ -431,7 +431,8 @@ test('the form keeps the id and the slug when the project changes, shows <id> an
   await b.type('ni-id', '001');
   // The project picked with the pointer: id and slug stay, and the focus goes to the slug (the id is filled).
   const sel = b.$('#ni-project');
-  sel.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true }));
+  // No pointer event: the native menu of macOS sends none to the page.
+  sel.focus();
   sel.value = 'tronco';
   sel.dispatchEvent(new win.Event('change', { bubbles: true }));
   await settle(4);
@@ -458,4 +459,19 @@ test('the form keeps the id and the slug when the project changes, shows <id> an
   assert.equal(c.$('#ni-project option[selected]').value, 'loja');
   assert.ok(!c.$('#ni-project').textContent.includes('Escolher'));
   assert.equal(win.document.activeElement.id, 'ni-id');
+});
+
+test('a project picked from the native menu (no pointer event, no key) moves the focus to the empty id, so typing lands there', async () => {
+  const b = await boot();
+  b.$('[data-act="new-item"]').click();
+  await settle(4);
+  const sel = b.$('#ni-project');
+  assert.equal(win.document.activeElement, sel);
+  sel.value = 'tronco';
+  sel.dispatchEvent(new win.Event('change', { bubbles: true }));
+  await settle(4);
+  assert.equal(win.document.activeElement.id, 'ni-id');
+  await b.type('ni-id', '007');
+  assert.equal(b.$('#ni-id').value, '007');
+  assert.equal(b.$('[data-ni-cmd]').textContent, "shipmaster item new '<root>/tronco' 007 <slug> --json");
 });

@@ -1136,11 +1136,13 @@ export function createApp(env) {
   }
   // ---- shipmaster item new (shipmaster item 105): the probe, the form and its write.
   let probing = false;
-  /** The project select was last used with the pointer (not the keyboard, whose arrows change it in place). */
-  let niPicked = false;
-  document.addEventListener('pointerdown', (ev) => {
-    niPicked = /** @type {HTMLElement} */ (ev.target).id === 'ni-project';
-  });
+  /**
+   * When a key that changes the project select in place (an arrow, a letter, Home, End) was last
+   * pressed on it. A change right after such a key keeps the focus there; any other change (the
+   * native menu of macOS sends the page no pointer event) moves it to the id.
+   */
+  let niKeyAt = -Infinity;
+  const NI_KEY_MS = 600;
   /** Asks once whether the installed shipmaster has `item new`; only once the status has `ready` (item 103 or later). */
   function probeNew() {
     const status = sched.state.status;
@@ -1501,7 +1503,7 @@ export function createApp(env) {
     const act = document.activeElement;
     const typing = !!(act && act.closest('input, select, textarea, [contenteditable]'));
     // The "Novo item" form: Escape closes it (never while it writes); Enter in a field runs it.
-    if (act && act.id === 'ni-project') niPicked = false;
+    if (act && act.id === 'ni-project' && (ev.key.length === 1 || /^(Arrow|Home$|End$|Page)/.test(ev.key))) niKeyAt = now();
     if (UI.ni && ev.key === ESCAPE && !UI.ni.busy) {
       ev.preventDefault();
       closeNewItem();
@@ -1580,12 +1582,13 @@ export function createApp(env) {
       }
       if (!n.busy) n.out = null;
       niLive();
-      // Picked with the pointer: the focus goes to the id, so what is typed next lands there, not in the select.
-      if (niPicked && n.project) {
+      // Picked from the menu: the focus goes to the id (the slug when the id is filled), so what is
+      // typed next lands there and not in the select's type-ahead. Not after an arrow or a letter.
+      if (n.project && now() - niKeyAt > NI_KEY_MS) {
         const f = document.getElementById(n.id ? 'ni-slug' : 'ni-id');
         if (f) f.focus();
       }
-      niPicked = false;
+      niKeyAt = -Infinity;
     } else if (el.id === 'lang') setLocale(/** @type {HTMLSelectElement} */ (el).value);
     else if (el.dataset.fkey === 'areas' || el.dataset.fkey === 'reasons') {
       const k = el.dataset.fkey;
