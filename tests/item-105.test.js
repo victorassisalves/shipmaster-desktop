@@ -415,3 +415,47 @@ test('a file whose project has another path in the status is not shown', async (
   const c = await boot({ status: moved });
   assert.ok(!c.$('[data-newfiles]'));
 });
+
+test('the form keeps the id and the slug when the project changes, shows <id> and <slug> while they are invalid, and picks the only project', async () => {
+  const b = await boot();
+  b.$('[data-act="new-item"]').click();
+  await settle(4);
+  await b.type('ni-id', '001');
+  await b.type('ni-slug', 'Outro Pedido');
+  // Invalid slug: the command and the file name keep <slug>, as before typing.
+  assert.equal(b.$('[data-ni-cmd]').textContent, 'shipmaster item new <project> 001 <slug> --json');
+  assert.ok(b.$('[data-ni-confirm]').textContent.includes('docs/items/item-001-<slug>.md'));
+  assert.ok(!b.$('[data-ni-confirm]').textContent.includes('Outro Pedido'));
+  await b.type('ni-id', '_1');
+  assert.ok(b.$('[data-ni-confirm]').textContent.includes('docs/items/item-<id>-<slug>.md'));
+  await b.type('ni-id', '001');
+  // The project picked with the pointer: id and slug stay, and the focus goes to the slug (the id is filled).
+  const sel = b.$('#ni-project');
+  sel.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true }));
+  sel.value = 'tronco';
+  sel.dispatchEvent(new win.Event('change', { bubbles: true }));
+  await settle(4);
+  assert.equal(b.$('#ni-id').value, '001');
+  assert.equal(b.$('#ni-slug').value, 'Outro Pedido');
+  assert.equal(win.document.activeElement.id, 'ni-slug');
+  await b.type('ni-slug', 'outro-pedido');
+  assert.equal(b.$('[data-ni-cmd]').textContent, "shipmaster item new '<root>/tronco' 001 outro-pedido --json");
+  // With the keyboard the focus stays on the select.
+  sel.focus();
+  sel.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+  sel.value = 'loja';
+  sel.dispatchEvent(new win.Event('change', { bubbles: true }));
+  await settle(4);
+  assert.equal(win.document.activeElement.id, 'ni-project');
+  assert.equal(b.$('#ni-id').value, '001');
+  // A queue with one project: it starts chosen, and the focus is on the id.
+  const one = clone(STATUS);
+  one.projects = one.projects.filter((/** @type {any} */ p) => p.name === 'loja');
+  one.entries = one.entries.filter((/** @type {any} */ e) => e.project === 'loja');
+  const c = await boot({ status: one });
+  c.$('[data-act="new-item"]').click();
+  await settle(4);
+  assert.equal(c.$('#ni-project option[selected]').value, 'loja');
+  assert.ok(!c.$('#ni-project').textContent.includes('Escolher'));
+  assert.equal(win.document.activeElement.id, 'ni-id');
+});

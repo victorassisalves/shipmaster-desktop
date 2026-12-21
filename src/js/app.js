@@ -1136,6 +1136,11 @@ export function createApp(env) {
   }
   // ---- shipmaster item new (shipmaster item 105): the probe, the form and its write.
   let probing = false;
+  /** The project select was last used with the pointer (not the keyboard, whose arrows change it in place). */
+  let niPicked = false;
+  document.addEventListener('pointerdown', (ev) => {
+    niPicked = /** @type {HTMLElement} */ (ev.target).id === 'ni-project';
+  });
   /** Asks once whether the installed shipmaster has `item new`; only once the status has `ready` (item 103 or later). */
   function probeNew() {
     const status = sched.state.status;
@@ -1167,7 +1172,13 @@ export function createApp(env) {
   }
   function openNewItem(/** @type {string} */ project) {
     if (!UI.newOk || !sched.state.status) return;
-    UI.ni = { project: project && projectPath(sched.state.status, project) ? project : '', id: '', slug: '', busy: false, out: null };
+    // A queue with one project: that one is chosen.
+    const named = arr(obj(sched.state.status).projects)
+      .map(obj)
+      .filter((p) => typeof p.name === 'string' && typeof p.path === 'string');
+    const only = named.length === 1 ? String(named[0].name) : '';
+    const chosen = project && projectPath(sched.state.status, project) ? project : only;
+    UI.ni = { project: chosen, id: '', slug: '', busy: false, out: null };
     niWrap().innerHTML = str(newItemForm(ctx(), UI.ni));
     const f = document.getElementById(UI.ni.project ? 'ni-id' : 'ni-project');
     if (f) f.focus();
@@ -1490,6 +1501,7 @@ export function createApp(env) {
     const act = document.activeElement;
     const typing = !!(act && act.closest('input, select, textarea, [contenteditable]'));
     // The "Novo item" form: Escape closes it (never while it writes); Enter in a field runs it.
+    if (act && act.id === 'ni-project') niPicked = false;
     if (UI.ni && ev.key === ESCAPE && !UI.ni.busy) {
       ev.preventDefault();
       closeNewItem();
@@ -1556,9 +1568,24 @@ export function createApp(env) {
   document.addEventListener('change', (ev) => {
     const el = /** @type {HTMLElement} */ (ev.target);
     if (el.id === 'ni-project' && UI.ni) {
-      UI.ni.project = /** @type {HTMLSelectElement} */ (el).value;
-      if (!UI.ni.busy) UI.ni.out = null;
+      const n = UI.ni;
+      n.project = /** @type {HTMLSelectElement} */ (el).value;
+      // The id and the slug stay as typed: the fields are never redrawn, and what they hold is read again here.
+      for (const [id, k] of /** @type {const} */ ([
+        ['ni-id', 'id'],
+        ['ni-slug', 'slug'],
+      ])) {
+        const f = /** @type {HTMLInputElement | null} */ (document.getElementById(id));
+        if (f) n[k] = f.value;
+      }
+      if (!n.busy) n.out = null;
       niLive();
+      // Picked with the pointer: the focus goes to the id, so what is typed next lands there, not in the select.
+      if (niPicked && n.project) {
+        const f = document.getElementById(n.id ? 'ni-slug' : 'ni-id');
+        if (f) f.focus();
+      }
+      niPicked = false;
     } else if (el.id === 'lang') setLocale(/** @type {HTMLSelectElement} */ (el).value);
     else if (el.dataset.fkey === 'areas' || el.dataset.fkey === 'reasons') {
       const k = el.dataset.fkey;

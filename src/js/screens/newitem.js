@@ -25,12 +25,16 @@ export const pathOf = (status, name) => {
 };
 /** Whether the form can run: a project with a path, and an id and a slug shipmaster takes. @param {any} status @param {NewItemForm} n */
 export const formReady = (status, n) => !!pathOf(status, n.project) && isItemId(n.id) && isItemSlug(n.slug);
+/** The id and the slug as the command and the file name show them: `<id>` and `<slug>` until they are valid. @param {NewItemForm} n */
+const shownId = (n) => (isItemId(n.id) ? n.id : '<id>');
+/** @param {NewItemForm} n */
+const shownSlug = (n) => (isItemSlug(n.slug) ? n.slug : '<slug>');
 /** The command the form runs, as a person would type it. @param {Ctx} c @param {NewItemForm} n */
 export const newItemCommand = (c, n) =>
   cmd(
     c,
     'orq item new ' +
-      [pathOf(c.status, n.project) || '<project>', n.id || '<id>', n.slug || '<slug>'].map((a) => (/^<.+>$/.test(a) ? a : quote(a))).join(' ') +
+      [pathOf(c.status, n.project) || '<project>', shownId(n), shownSlug(n)].map((a) => (/^<.+>$/.test(a) ? a : quote(a))).join(' ') +
       ' --json',
   );
 
@@ -185,7 +189,7 @@ export function formMsgs(c, n) {
 /** The title that will come out, the exact command and the warning that it writes. @param {Ctx} c @param {NewItemForm} n */
 export function formInfo(c, n) {
   const { i } = c;
-  const file = 'docs/items/item-' + (n.id || '<id>') + '-' + (n.slug || '<slug>') + '.md';
+  const file = 'docs/items/item-' + shownId(n) + '-' + shownSlug(n) + '.md';
   return html`${
       isItemSlug(n.slug)
         ? html`<p class="small" data-ni-title>
