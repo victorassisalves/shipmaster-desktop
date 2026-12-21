@@ -1,0 +1,258 @@
+{
+  "blocked_by": [
+    {
+      "code": "state_unknown",
+      "text": "shipmaster cannot tell whether item 160 has started: git rev-parse failed: <root>/loja is not the top folder of a git checkout: fatal: not a git repository (or any of the parent directories): .git"
+    },
+    {
+      "code": "not_ready",
+      "text": "the card has 14 gaps"
+    },
+    {
+      "code": "main_unread",
+      "text": "main cannot be read: git ls-tree failed: exit 128: fatal: not a git repository (or any of the parent directories): .git"
+    }
+  ],
+  "can_mark_ready": false,
+  "file": "docs/items/item-160-a-person-starts-a-card.md",
+  "item": "160",
+  "item_file_error": null,
+  "lane": null,
+  "main": {
+    "base": "main",
+    "error": "git ls-tree failed: exit 128: fatal: not a git repository (or any of the parent directories): .git",
+    "file": null
+  },
+  "notes": [],
+  "project": "<root>/loja",
+  "ready": {
+    "complete": false,
+    "gaps": [
+      "lane",
+      "area",
+      "problem",
+      "signal",
+      "process",
+      "criteria",
+      "choices",
+      "frozen_interface",
+      "placeholders",
+      "gate_anchor",
+      "gate_result",
+      "gate_lines",
+      "gate_cases",
+      "adversarial"
+    ],
+    "owners": [
+      "owner",
+      "pm",
+      "prep"
+    ],
+    "text": "no Lane: behavior or Lane: mechanical line, no Area: line with a name, no Problem bullet with text under ## Discovery card, no Success signal bullet with text under ## Discovery card, no Process bullet with text under ## Discovery card, no numbered line under ## Acceptance criteria, no numbered line under ## Choices and no - choice <n>: bullet, no ## Frozen interface section with text, 5 <fill:...> markers left\n<fill: what goes here>, no single - Anchor: <commit> line under ## Pre-RED gate, no single - Result: passed line under ## Pre-RED gate, no single - Product lines: <n> line under ## Pre-RED gate, no single - Cases: <n> line under ## Pre-RED gate, no single - Adversarial check: <commit> line under ## Pre-RED gate"
+  },
+  "record": {
+    "adversarial": null,
+    "anchor": null,
+    "anchor_behind": null,
+    "anchor_on_main": null,
+    "case_limit": 24,
+    "cases": null,
+    "line_limit": 1000,
+    "overrun_percent": 136,
+    "product_lines": null,
+    "result": null,
+    "weighted_hundredths": null
+  },
+  "requirements": [
+    {
+      "applies": true,
+      "code": "unread",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "title_missing",
+      "field": "title",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "title_too_long",
+      "field": "title",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "title_is_id",
+      "field": "title",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "lane",
+      "field": null,
+      "gap": "no Lane: behavior or Lane: mechanical line",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "area",
+      "field": null,
+      "gap": "no Area: line with a name",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "section",
+      "field": "problem",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "problem",
+      "field": "problem",
+      "gap": "no Problem bullet with text under ## Discovery card",
+      "met": false,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "signal",
+      "field": "success_signal",
+      "gap": "no Success signal bullet with text under ## Discovery card",
+      "met": false,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "process",
+      "field": null,
+      "gap": "no Process bullet with text under ## Discovery card",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "criteria",
+      "field": "criteria",
+      "gap": "no numbered line under ## Acceptance criteria",
+      "met": false,
+      "owner": "pm"
+    },
+    {
+      "applies": true,
+      "code": "criteria_numbering",
+      "field": "criteria",
+      "gap": null,
+      "met": true,
+      "owner": "pm"
+    },
+    {
+      "applies": true,
+      "code": "choices",
+      "field": null,
+      "gap": "no numbered line under ## Choices and no - choice <n>: bullet",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "frozen_interface",
+      "field": null,
+      "gap": "no ## Frozen interface section with text",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "placeholders",
+      "field": null,
+      "gap": "5 <fill:...> markers left\n<fill: what goes here>",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_anchor",
+      "field": null,
+      "gap": "no single - Anchor: <commit> line under ## Pre-RED gate",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_result",
+      "field": null,
+      "gap": "no single - Result: passed line under ## Pre-RED gate",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_lines",
+      "field": null,
+      "gap": "no single - Product lines: <n> line under ## Pre-RED gate",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "lines_over",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_cases",
+      "field": null,
+      "gap": "no single - Cases: <n> line under ## Pre-RED gate",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "cases_over",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "adversarial",
+      "field": null,
+      "gap": "no single - Adversarial check: <commit> line under ## Pre-RED gate",
+      "met": false,
+      "owner": "prep"
+    }
+  ],
+  "schema": "shipmaster-item-check",
+  "source": null,
+  "state": "missing",
+  "text": "shipmaster item check: item 160 is not ready: 14 gaps in docs/items/item-160-a-person-starts-a-card.md",
+  "title": "A person starts a card",
+  "version": 1
+}

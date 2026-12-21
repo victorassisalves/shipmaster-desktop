@@ -1,0 +1,21 @@
+{
+  "args": {
+    "files": "docs/items/item-161-a.md, docs/items/item-161-b.md",
+    "item": "161",
+    "path": "<root>/loja"
+  },
+  "by": "shipmaster",
+  "code": "item_id_taken",
+  "command": "item new",
+  "lines": [
+    "shipmaster refused: item 161 already has an item file in <root>/loja: docs/items/item-161-a.md, docs/items/item-161-b.md",
+    "Why: shipmaster item new never overwrites a file, and an id must name one file in docs/items",
+    "Next: edit that file, or give an id that has no file in docs/items"
+  ],
+  "next": "edit that file, or give an id that has no file in docs/items",
+  "schema": "shipmaster-error",
+  "text": "shipmaster refused: item 161 already has an item file in <root>/loja: docs/items/item-161-a.md, docs/items/item-161-b.md\nWhy: shipmaster item new never overwrites a file, and an id must name one file in docs/items\nNext: edit that file, or give an id that has no file in docs/items",
+  "version": 1,
+  "what": "item 161 already has an item file in <root>/loja: docs/items/item-161-a.md, docs/items/item-161-b.md",
+  "why": "shipmaster item new never overwrites a file, and an id must name one file in docs/items"
+}

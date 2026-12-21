@@ -10,6 +10,7 @@ import { detailKey, detailPanel } from './detail.js';
 import { passes, baseOf, doneOf, doneShown } from '../filters.js';
 import { paged } from './paged.js';
 import { scopeOf, activeIn, emptyState } from './fbar.js';
+import { newItemCard } from './newitem.js';
 
 /** @typedef {import('../ui.js').Ctx} Ctx */
 
@@ -76,6 +77,6 @@ export function render(c) {
     </div>
     ${unlisted.length ? html`<div class="lanes one mt12">${lane('unlisted', unlisted)}</div>` : ''}
     ${others.length ? html`<div class="lanes one mt12">${lane('other', others)}</div>` : ''}
-    <div class="row mt12">${off(i, 'roadmap.move', 'roadmap.move_tip')}${off(i, 'roadmap.new_item', 'roadmap.new_item_tip', 'tag.control')}</div>
-    ${detailPanel(c)}`;
+    <div class="row mt12">${off(i, 'roadmap.move', 'roadmap.move_tip')}${c.newOk ? '' : off(i, 'roadmap.new_item', 'roadmap.new_item_tip', 'tag.control')}</div>
+    ${c.newOk ? newItemCard(c) : ''}${detailPanel(c)}`;
 }

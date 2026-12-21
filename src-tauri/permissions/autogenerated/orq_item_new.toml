@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-orq-item-new"
+description = "Enables the orq_item_new command without any pre-configured scope."
+commands.allow = ["orq_item_new"]
+
+[[permission]]
+identifier = "deny-orq-item-new"
+description = "Denies the orq_item_new command without any pre-configured scope."
+commands.deny = ["orq_item_new"]

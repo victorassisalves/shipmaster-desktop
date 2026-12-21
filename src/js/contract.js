@@ -4,7 +4,14 @@
 // the code itself. Before a screen reads a document, `docProblem` checks the envelope and the
 // types of the fields the screens use: a wrong type is a bad document, never an empty screen.
 
-export const SCHEMAS = { status: 'orq-status', pending: 'orq-pending', report: 'orq-report', watch: 'orq-watch', 'item-check': 'shipmaster-item-check' };
+export const SCHEMAS = {
+  status: 'orq-status',
+  pending: 'orq-pending',
+  report: 'orq-report',
+  watch: 'orq-watch',
+  'item-check': 'shipmaster-item-check',
+  'item-new': 'shipmaster-item-new',
+};
 /** The two prefixes of the same v1 documents: orq item 124 renames orq-X to shipmaster-X, with no other change. */
 export const SCHEMA_PREFIXES = /** @type {const} */ (['orq-', 'shipmaster-']);
 /** Whether `schema` names the `kind` document, under either prefix. */
@@ -320,6 +327,8 @@ export const SHAPES = /** @type {const} */ ({
     notes: ['?', MARK],
     main: { '?': true, base: 'str?', file: 'str?', error: 'str?' },
   },
+  // shipmaster item 105 (after 0.51.0): `shipmaster item new <project> <id> <slug> --json`.
+  'item-new': { project: 'str', item: 'str', file: 'str', title: 'str?', check_command: 'str?', text: 'str?' },
 });
 
 /**
@@ -418,6 +427,10 @@ export const CODES = /** @type {const} */ ({
     'project_not_found',
     'item_file_missing',
     'item_file_ambiguous',
+    // shipmaster item 105, item new: no args; path, item and files; path and file.
+    'item_in_agent_session',
+    'item_id_taken',
+    'item_write_failed',
     'usage',
   ],
   slotkind: ['runner', 'session'],
@@ -724,3 +737,15 @@ export function markState(state, blocks) {
   if (state === 'started') return first.code === 'item_finished' ? 'finished' : 'started';
   return typeof state === 'string' && state !== 'finished' && /** @type {readonly string[]} */ (CODES.mark_state).includes(state) ? state : 'blocked';
 }
+
+// ---- shipmaster item 105: a new item file.
+
+/** shipmaster's item id: 1 to 40 of a-z, 0-9 and _, not starting with _. @param {unknown} id */
+export const isItemId = (id) => typeof id === 'string' && /^[a-z0-9][a-z0-9_]{0,39}$/.test(id);
+/** shipmaster's slug (item 105): 1 to 60 of a-z and 0-9, in words joined by one -. @param {unknown} slug */
+export const isItemSlug = (slug) => typeof slug === 'string' && slug.length <= 60 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug);
+/** The title item new writes: the slug with a space for each -, its first letter in upper case. @param {string} slug */
+export const itemTitle = (slug) => {
+  const t = slug.replace(/-/g, ' ');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};

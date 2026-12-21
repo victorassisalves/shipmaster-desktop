@@ -1,0 +1,10 @@
+{
+  "check_command": "shipmaster item check <root>/loja 160",
+  "file": "docs/items/item-160-a-person-starts-a-card.md",
+  "item": "160",
+  "project": "<root>/loja",
+  "schema": "shipmaster-item-new",
+  "text": "shipmaster item new: wrote docs/items/item-160-a-person-starts-a-card.md in <root>/loja",
+  "title": "A person starts a card",
+  "version": 1
+}

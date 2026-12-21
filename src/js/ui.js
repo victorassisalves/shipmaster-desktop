@@ -11,6 +11,16 @@ import { arr, obj, quietWait } from './contract.js';
  * @typedef {{ doc: Record<string, any> | null, kind: string, outcome: unknown, at: number, of?: unknown }} ItemCheckRead
  */
 /**
+ * A file `shipmaster item new` wrote (shipmaster item 105), kept while the window is open: the
+ * project's name and path, and what the command printed.
+ * @typedef {{ project: string, path: string, item: string, file: string, title: string, text: string }} NewFile
+ */
+/**
+ * The "Novo item" form: the project's name, the id, the slug, whether the write runs, and the
+ * last outcome that was not a success.
+ * @typedef {{ project: string, id: string, slug: string, busy: boolean, out: unknown }} NewItemForm
+ */
+/**
  * The app's one write, as the Inbox shows it: the queue answers go to, the answer being
  * confirmed or sent (`ask`), and the last one that did not go through (`last`).
  * `locked`: an answer may have reached orq, and no good pending read came since: buttons off.
@@ -41,6 +51,8 @@ import { arr, obj, quietWait } from './contract.js';
  *   prSeen?: Map<string, { number: number, url: string | null }>,
  *   checks?: Map<string, ItemCheckRead>,
  *   noCheck?: boolean,
+ *   newOk?: boolean,
+ *   newFiles?: Map<string, NewFile>,
  *   info: any,
  * }} Ctx
  */

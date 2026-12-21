@@ -3,6 +3,7 @@
 // Concluído. Order is the queue file's; nobody drags cards here. Concluído has every done item, in
 // the queue file or not (filters.js doneOf), and the other columns what is in Now and unfinished. A long list shows PAGE cards and "Ver mais"; Rodando is never cut.
 import { html } from '../html.js';
+import { newItemButton, newFilesList } from './newitem.js';
 import { arr, obj, COLUMNS, columnOf } from '../contract.js';
 import {
   src,
@@ -122,7 +123,7 @@ export function render(c) {
   // A merge that waits for you is in Espera você, even while its orq run is alive (pipeline.js boardEntry).
   const entries = baseOf(doc, scope, 'board').map((e) => boardEntry(c.pending, e));
   const later = all.filter((e) => e.state !== 'done' && (e.list === 'next' || e.list === 'later')).length;
-  const head = heading(i, 'board.title', scope, src(i, cmd(c, 'orq status --json')));
+  const head = heading(i, 'board.title', scope, html`${src(i, cmd(c, 'orq status --json'))}${newItemButton(c, scope)}`);
   const toRoadmap = later
     ? html`<p class="small muted" data-later="${later}">
         ${i.t('board.later', { n: later })} <button class="btn link sm" data-act="go" data-v="roadmap">${i.t('board.see_roadmap')}</button>
@@ -170,7 +171,7 @@ export function render(c) {
     .filter((p) => p.problem && inScope(scope, p.name));
   return html`${head}
     <p class="lead">${i.t('board.lead')}</p>
-    ${toRoadmap}
+    ${toRoadmap}${newFilesList(c)}
     <div class="row mb10">
       ${limitBadge(i, 'limit.wip', L.wip)}${limitBadge(i, 'limit.sessions', L.sessions)}${limitBadge(i, 'limit.runners', L.runners)}<span
         class="small muted mono"

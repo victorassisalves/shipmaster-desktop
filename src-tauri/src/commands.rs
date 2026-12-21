@@ -31,6 +31,8 @@ pub struct AppState {
     /// from `busy` and `watch_busy`. The board asks one per complete card after each status, and
     /// the open panel one for its item: sharing the read slot would keep the status waiting.
     check_busy: AtomicBool,
+    /// `shipmaster item new`'s own slot (shipmaster item 105), a write, and its probe: one at a time.
+    new_busy: AtomicBool,
     /// The last good `orq pending`: its queue (normalized) and document. An answer must name
     /// that queue, an id of its entries and a choice that entry's `answers` lists. Cleared by a
     /// successful answer, so the next one waits for a fresh read.
@@ -422,6 +424,88 @@ pub fn item_check(
         Sub::ItemCheck.deadline(),
     )
 }
+
+/// One new item file (`shipmaster item new <project> <id> <slug> --json`, shipmaster item 105),
+/// the app's second write. The project must be a path the last good status named; the id and
+/// the slug are checked as [`orq::build_item_new_argv`] says. Inside an agent session the app
+/// refuses first with shipmaster's own code (`item_in_agent_session`), and shipmaster is not run.
+/// Its own slot; it leaves the notices and the answer's snapshot alone.
+pub fn item_new(
+    state: &AppState,
+    ctx: &Ctx,
+    project: &str,
+    item: &str,
+    slug: &str,
+    runner: Runner,
+) -> Outcome {
+    if ctx.session {
+        return app_refusal(
+            ITEM_IN_SESSION,
+            "the app runs inside an agent session, and shipmaster item new does not run there".into(),
+            "SHIPMASTER_SESSION or ORQ_SESSION is set for the app, and shipmaster sets both in every agent session it starts",
+            "start the app from your own shell or the Dock, outside every agent session",
+            BTreeMap::new(),
+        );
+    }
+    let launcher = match ctx.launcher() {
+        Ok(l) => l,
+        Err(detail) => return Outcome::NotFound { detail },
+    };
+    let path = match orq::checked_path(project, ctx.home.as_deref(), launcher.wants_unix_paths()) {
+        Ok(p) => p,
+        Err(detail) => return Outcome::InvalidRequest { detail },
+    };
+    let argv = match orq::build_item_new_argv(&path, item, slug) {
+        Ok(a) => a,
+        Err(detail) => return Outcome::InvalidRequest { detail },
+    };
+    let known = state
+        .known_projects
+        .lock()
+        .map(|k| normalize(&path).is_some_and(|p| k.contains(&p)))
+        .unwrap_or(false);
+    if !known {
+        return Outcome::InvalidRequest {
+            detail: format!(
+                "{} is not a project of the last shipmaster status; item new runs only on the queue's projects",
+                path.display()
+            ),
+        };
+    }
+    let Some(_slot) = Slot::take(&state.new_busy) else {
+        return Outcome::Busy;
+    };
+    runner(
+        &launcher,
+        Sub::ItemNew,
+        &argv,
+        &ctx.child_path,
+        Sub::ItemNew.deadline(),
+    )
+}
+
+/// Whether the installed shipmaster has `item new` (shipmaster item 105): its probe
+/// ([`orq::build_item_new_probe_argv`], which writes nothing) answers with the usage line of
+/// `item new`. The version cannot tell: a build of main still prints 0.51.0. `None` when the
+/// probe did not run or gave no answer (busy, not found, a failure): ask again later.
+pub fn item_new_probe(state: &AppState, ctx: &Ctx, runner: Runner) -> Option<bool> {
+    let launcher = ctx.launcher().ok()?;
+    let _slot = Slot::take(&state.new_busy)?;
+    let out = runner(
+        &launcher,
+        Sub::ItemNew,
+        &orq::build_item_new_probe_argv(),
+        &ctx.child_path,
+        Sub::ItemNew.deadline(),
+    );
+    match out {
+        Outcome::Usage { .. } => Some(orq::names_item_new(&out)),
+        _ => None,
+    }
+}
+
+/// shipmaster's code for `item new` inside an agent session (item 105), which the app also uses.
+pub const ITEM_IN_SESSION: &str = "item_in_agent_session";
 
 /// The app's own refusal of an answer: orq is not run. `answer_not_offered` when the last good
 /// `orq pending` does not offer it; `answer_in_agent_session` when the app itself runs inside
@@ -1992,6 +2076,100 @@ mod tests {
             watch(&state, &c, &q, "loja", "201", "0", 1, &ok),
             Outcome::Ok { .. }
         ));
+    }
+
+    #[test]
+    fn item_new_runs_only_on_a_project_path_of_the_last_status_and_never_inside_a_session() {
+        let (state, mut c) = (AppState::default(), ctx());
+        let q = abs("/fixture/queues/q.toml");
+        let loja = abs("/fixture/loja");
+        let calls: RefCell<Vec<(Sub, Vec<String>)>> = RefCell::new(vec![]);
+        let runner = |_: &Launcher, sub: Sub, argv: &[String], _: &OsStr, _: Duration| {
+            calls.borrow_mut().push((sub, argv.to_vec()));
+            Outcome::Ok {
+                doc: json!({"schema": "shipmaster-item-new", "version": 1}),
+                ms: 1,
+            }
+        };
+        let o = item_new(&state, &c, &loja, "160", "a-card", &runner);
+        assert!(matches!(o, Outcome::InvalidRequest { .. }), "{o:?}");
+        read_status(&state, &c, &q, &["loja"]);
+        for (project, id, slug) in [
+            ("loja".to_string(), "160", "a-card"),
+            (abs("/fixture/other"), "160", "a-card"),
+            (loja.clone(), "_1", "a-card"),
+            (loja.clone(), "160", "A-card"),
+            (loja.clone(), "160", "-a"),
+        ] {
+            let o = item_new(&state, &c, &project, id, slug, &runner);
+            assert!(
+                matches!(o, Outcome::InvalidRequest { .. }),
+                "{project} {id} {slug}: {o:?}"
+            );
+        }
+        assert!(calls.borrow().is_empty());
+        let o = item_new(&state, &c, &loja, "160", "a-card", &runner);
+        assert!(matches!(o, Outcome::Ok { .. }), "{o:?}");
+        assert_eq!(
+            calls.borrow()[0],
+            (
+                Sub::ItemNew,
+                vec![
+                    "item".into(),
+                    "new".into(),
+                    loja.clone(),
+                    "160".into(),
+                    "a-card".into(),
+                    "--json".into()
+                ]
+            )
+        );
+        c.session = true;
+        match item_new(&state, &c, &loja, "161", "a-card", &runner) {
+            Outcome::Refused {
+                refusal: Some(r), ..
+            } => {
+                assert_eq!(r.code, ITEM_IN_SESSION);
+                assert_eq!(r.by, APP);
+            }
+            o => panic!("{o:?}"),
+        }
+        assert_eq!(calls.borrow().len(), 1, "shipmaster ran inside a session");
+    }
+
+    #[test]
+    fn the_item_new_probe_writes_nothing_and_tells_whether_item_new_exists() {
+        let (state, c) = (AppState::default(), ctx());
+        let seen: RefCell<Vec<Vec<String>>> = RefCell::new(vec![]);
+        let usage = |text: &'static str| {
+            move |_: &Launcher, _: Sub, argv: &[String], _: &OsStr, _: Duration| {
+                assert_eq!(argv, ["item", "new", "--json"]);
+                Outcome::Usage {
+                    refusal: None,
+                    text: text.into(),
+                }
+            }
+        };
+        assert_eq!(
+            item_new_probe(
+                &state,
+                &c,
+                &usage("shipmaster: usage: shipmaster item new <project> <id> <slug> [--json]")
+            ),
+            Some(true)
+        );
+        assert_eq!(
+            item_new_probe(&state, &c, &usage("shipmaster: usage: shipmaster run <project> <item> [--dry-run] | shipmaster --version")),
+            Some(false)
+        );
+        let failed = |_: &Launcher, _: Sub, argv: &[String], _: &OsStr, _: Duration| {
+            seen.borrow_mut().push(argv.to_vec());
+            Outcome::Busy
+        };
+        assert_eq!(item_new_probe(&state, &c, &failed), None);
+        let _w = Slot::take(&state.new_busy).unwrap();
+        assert_eq!(item_new_probe(&state, &c, &failed), None);
+        assert_eq!(seen.borrow().len(), 1, "a busy slot runs nothing");
     }
 
     #[test]

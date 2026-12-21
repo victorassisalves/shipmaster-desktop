@@ -1,11 +1,14 @@
-//! The app's backend: seven commands for the front, `app_info`, `orq_read`, `orq_watch`,
-//! `orq_item_check`, `orq_answer`, `log_front` and `notices_config` (the notices' on/off and words). Notices of
+//! The app's backend: nine commands for the front, `app_info`, `orq_read`, `orq_watch`,
+//! `orq_item_check`, `orq_item_new`, `orq_item_new_probe`, `orq_answer`, `log_front` and
+//! `notices_config` (the notices' on/off and words). Notices of
 //! new pending entries are decided and sent here (`notices`), with a reader of its own while
 //! the page sleeps. `orq_read` runs only `orq status|pending|report <path> --json`;
 //! `orq_watch` runs `orq watch <queue> <project> <id> --json --after=<cursor> --limit=<n>`
 //! (orq item 117) for a project of the last good `orq status`; `orq_item_check` runs
 //! `shipmaster item check <project> <id> --json` (shipmaster items 103 and 104) for a project
-//! path of the last good status, on its own slot; `orq_answer`, the one write,
+//! path of the last good status, on its own slot; `orq_item_new`, a write, runs
+//! `shipmaster item new <project> <id> <slug> --json` (shipmaster item 105) for such a path, and
+//! `orq_item_new_probe` asks whether the installed shipmaster has it; `orq_answer`, a write,
 //! runs `orq answer <queue> <id> <choice> [--note] --json` for what the last good `orq pending`
 //! offers. One call at a time (see `commands`), and one watch at a time beside it.
 
@@ -336,6 +339,58 @@ async fn orq_item_check(
     Ok(out)
 }
 
+/// One new item file (`shipmaster item new --json`, shipmaster item 105), a write on its own slot
+/// (commands::item_new), logged like the answer.
+#[tauri::command]
+async fn orq_item_new(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, Arc<AppState>>,
+    project: String,
+    item: String,
+    slug: String,
+) -> Result<Outcome, ()> {
+    let state = Arc::clone(&state);
+    let c = ctx(&app, &state);
+    let started = std::time::Instant::now();
+    let (p2, i2, s2) = (project.clone(), item.clone(), slug.clone());
+    let out = tauri::async_runtime::spawn_blocking(move || {
+        commands::item_new(&state, &c, &p2, &i2, &s2, &|l, s, a, p, d| {
+            orq::run(l, s, a, p, d, orq::OUTPUT_CAP)
+        })
+    })
+    .await
+    .unwrap_or_else(|err| Outcome::Uncertain {
+        // The blocking task failed or was cancelled: shipmaster may have written.
+        reason: "join_failed".into(),
+        detail: err.to_string(),
+    });
+    commands::log_call(
+        "item new",
+        &format!("{project} {item} {slug}"),
+        &out,
+        started.elapsed().as_millis(),
+    );
+    Ok(out)
+}
+
+/// Whether the installed shipmaster has `item new` (commands::item_new_probe): true, false, or
+/// null when it could not tell (ask again later).
+#[tauri::command]
+async fn orq_item_new_probe(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, Arc<AppState>>,
+) -> Result<Option<bool>, ()> {
+    let state = Arc::clone(&state);
+    let c = ctx(&app, &state);
+    Ok(tauri::async_runtime::spawn_blocking(move || {
+        commands::item_new_probe(&state, &c, &|l, s, a, p, d| {
+            orq::run(l, s, a, p, d, orq::OUTPUT_CAP)
+        })
+    })
+    .await
+    .unwrap_or(None))
+}
+
 /// A screen that failed or an uncaught error in the front, into the app's log.
 #[tauri::command]
 fn log_front(level: String, message: String) {
@@ -376,6 +431,8 @@ pub fn run() {
             orq_answer,
             orq_watch,
             orq_item_check,
+            orq_item_new,
+            orq_item_new_probe,
             log_front,
             notices_config
         ])

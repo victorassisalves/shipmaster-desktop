@@ -1,0 +1,20 @@
+{
+  "args": {
+    "file": "docs/items/item-174-x.md",
+    "path": "<root>/fora"
+  },
+  "by": "shipmaster",
+  "code": "item_write_failed",
+  "command": "item new",
+  "lines": [
+    "shipmaster refused: shipmaster item new cannot write docs/items/item-174-x.md in <root>/fora",
+    "Why: docs/items is not a folder inside the project's folder",
+    "Next: fix what the Why line says, then run shipmaster item new again"
+  ],
+  "next": "fix what the Why line says, then run shipmaster item new again",
+  "schema": "shipmaster-error",
+  "text": "shipmaster refused: shipmaster item new cannot write docs/items/item-174-x.md in <root>/fora\nWhy: docs/items is not a folder inside the project's folder\nNext: fix what the Why line says, then run shipmaster item new again",
+  "version": 1,
+  "what": "shipmaster item new cannot write docs/items/item-174-x.md in <root>/fora",
+  "why": "docs/items is not a folder inside the project's folder"
+}

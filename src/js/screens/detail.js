@@ -7,6 +7,7 @@ import { arr, obj, CODES } from '../contract.js';
 import { binOf, itemOf, entryTitle, gapList, lastRowText, areaChips, titleOf, displayIdOf, closureText } from '../ui.js';
 import { liveSection } from './live.js';
 import { readySection } from './ready.js';
+import { newItemPanel } from './newitem.js';
 
 /** @typedef {import('../ui.js').Ctx} Ctx */
 /** @typedef {import('../ui.js').I18n} I18n */
@@ -45,7 +46,7 @@ export function detailPanel(c) {
   const e = arr(c.status.entries)
     .map(obj)
     .find((x) => detailKey(x) === c.detail && (c.scope === 'all' || x.project === c.scope));
-  if (!e) return '';
+  if (!e) return c.newOk ? newItemPanel(c, c.detail) : '';
   const it = itemOf(c.status, e.project, e.item);
   const card = obj(it.card);
   const none = html`<span class="muted">${i.t('common.none')}</span>`;

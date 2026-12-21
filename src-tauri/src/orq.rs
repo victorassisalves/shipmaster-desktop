@@ -37,6 +37,10 @@ pub enum Sub {
     /// an item's card still needs before its RED, and whether it can be marked ready. Its call
     /// takes a project's path and an id, so only [`build_item_check_argv`] builds it.
     ItemCheck,
+    /// `shipmaster item new <project> <id> <slug> --json` (shipmaster item 105), a write: one new
+    /// item file in the project's `docs/items`, never overwritten, never committed. Only
+    /// [`build_item_new_argv`] builds its call (and [`build_item_new_probe_argv`] the probe).
+    ItemNew,
 }
 
 impl Sub {
@@ -56,6 +60,7 @@ impl Sub {
             Sub::Answer => "answer",
             Sub::Watch => "watch",
             Sub::ItemCheck => "item check",
+            Sub::ItemNew => "item new",
         }
     }
     /// The `schema` the JSON document carries before orq item 124; [`schema_is`] also takes its
@@ -69,16 +74,24 @@ impl Sub {
             Sub::Watch => "orq-watch",
             // New after orq item 124: it has only the `shipmaster-` name.
             Sub::ItemCheck => "shipmaster-item-check",
+            Sub::ItemNew => "shipmaster-item-new",
         }
     }
     /// Deadline per call. The report reads the whole journal and `shipcraft report`: it is the slowest
     /// (3.6 s on the real journal of 2026-12-11); status takes ~0.2 s. Since orq item 138 pending runs
     /// `shipcraft report` once for each project with a stopped item, one after the other: ~4 s each,
     /// 10 s and a few more when it hangs. The front's ANSWER_BUSY_BUDGET_MS must stay above both.
+    /// The app's writes: an exit 1 without a document is not a refusal (the program may have
+    /// written), and the call keeps the agent-session marks, so the program refuses inside one.
+    pub fn writes(self) -> bool {
+        matches!(self, Sub::Answer | Sub::ItemNew)
+    }
     pub fn deadline(self) -> Duration {
         match self {
             // The check reads git and the journal of one project (~0.15 s on 133 items, item 104 L7).
-            Sub::Status | Sub::Answer | Sub::Watch | Sub::ItemCheck => Duration::from_secs(20),
+            Sub::Status | Sub::Answer | Sub::Watch | Sub::ItemCheck | Sub::ItemNew => {
+                Duration::from_secs(20)
+            }
             Sub::Pending | Sub::Report => Duration::from_secs(90),
         }
     }
@@ -453,6 +466,67 @@ pub fn build_watch_argv(
     Ok(argv)
 }
 
+/// Whether a call is one of the app's writes (`answer`, or `item new` but its probe), by its
+/// arguments: those keep the agent-session marks.
+pub fn is_write_argv(argv: &[String]) -> bool {
+    match argv.first().map(String::as_str) {
+        Some("answer") => true,
+        Some("item") => argv.get(1).map(String::as_str) == Some("new") && argv.len() > 3,
+        _ => false,
+    }
+}
+
+/// shipmaster's slug (item 105, `is_item_slug`): 1 to 60 of `a`-`z` and `0`-`9`, in words joined
+/// by one `-` (none at either end, never two in a row).
+pub fn is_item_slug(slug: &str) -> bool {
+    (1..=60).contains(&slug.len())
+        && !slug.starts_with('-')
+        && !slug.ends_with('-')
+        && !slug.contains("--")
+        && slug
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+}
+
+/// `item new <project> <id> <slug> --json` (shipmaster item 105): the project's path as
+/// [`build_argv`] checks a path (the caller also checks it is one the last good status named),
+/// an item id and a slug as shipmaster checks them.
+pub fn build_item_new_argv(project: &Path, item: &str, slug: &str) -> Result<Vec<String>, String> {
+    let checked = build_argv(Sub::ItemNew, project)?;
+    if !is_item_id(item) {
+        return Err(format!("item new id refused: {}", item.escape_debug()));
+    }
+    if !is_item_slug(slug) {
+        return Err(format!("item new slug refused: {}", slug.escape_debug()));
+    }
+    Ok(vec![
+        "item".into(),
+        "new".into(),
+        checked[1].clone(),
+        item.to_string(),
+        slug.to_string(),
+        "--json".into(),
+    ])
+}
+
+/// The probe for `item new`: `item new --json` with no project, which shipmaster answers with
+/// its usage line (exit 2) and writes nothing. A shipmaster with `item new` names it in that
+/// line ([`names_item_new`]); one without answers with another command's usage line.
+pub fn build_item_new_probe_argv() -> Vec<String> {
+    vec!["item".into(), "new".into(), "--json".into()]
+}
+
+/// Whether a probe's outcome is the usage line of `item new` (a shipmaster with item 105).
+pub fn names_item_new(out: &Outcome) -> bool {
+    const LINE: &str = "item new <project> <id> <slug>";
+    match out {
+        Outcome::Usage { refusal, text } => {
+            text.contains(LINE) || refusal.as_ref().is_some_and(|r| r.what.contains(LINE))
+        }
+        _ => false,
+    }
+}
+
 /// `item check <project> <id> --json` (shipmaster items 103 and 104): the project's path as
 /// [`build_argv`] checks a path (the caller also checks it is one the last good status named),
 /// and an item id as shipmaster checks it.
@@ -524,7 +598,7 @@ pub fn classify(sub: Sub, exit: Option<i32>, stdout: &[u8], stderr: &[u8], ms: u
             // orq 082 and later always print an orq-error document with exit 1 under --json
             // (item 082's frozen interface). For the write, an exit 1 without one is outside
             // that contract: orq may have written, so it is not a refusal.
-            None if sub == Sub::Answer => Outcome::Uncertain {
+            None if sub.writes() => Outcome::Uncertain {
                 reason: "refused_without_document".into(),
                 detail: fallback_text(stdout, err),
             },
@@ -538,7 +612,7 @@ pub fn classify(sub: Sub, exit: Option<i32>, stdout: &[u8], stderr: &[u8], ms: u
                 refusal: Some(refusal),
                 text,
             },
-            None if sub == Sub::Answer => Outcome::Uncertain {
+            None if sub.writes() => Outcome::Uncertain {
                 reason: "refused_without_document".into(),
                 detail: fallback_text(stdout, err),
             },
@@ -681,9 +755,9 @@ pub fn command(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .env("PATH", child_path);
-    // A read the app starts is never an agent session's. The write keeps the marks: the app
-    // refuses an answer inside a session first (commands::answer), and orq refuses it too.
-    if argv.first().map(String::as_str) != Some(Sub::Answer.word()) {
+    // A read the app starts is never an agent session's. The writes keep the marks: the app
+    // refuses an answer or an item new inside a session first (commands), and orq refuses too.
+    if !is_write_argv(argv) {
         for name in SESSION_MARKERS {
             cmd.env_remove(name);
         }
@@ -1002,6 +1076,126 @@ mod tests {
         assert!(matches!(
             classify(Sub::ItemCheck, Some(2), b"", usage.as_bytes(), 1),
             Outcome::Usage { refusal: None, .. }
+        ));
+    }
+
+    #[test]
+    fn item_new_reads_the_real_documents_and_the_probe_tells_main_from_0_51_0() {
+        assert_eq!(Sub::ItemNew.schema(), "shipmaster-item-new");
+        assert!(Sub::ItemNew.writes() && Sub::Answer.writes() && !Sub::ItemCheck.writes());
+        let fx = |n: &str| fixture(&format!("shipmaster-105/{n}"));
+        assert!(matches!(
+            classify(Sub::ItemNew, Some(0), fx("new-ok.json").as_bytes(), b"", 1),
+            Outcome::Ok { .. }
+        ));
+        for (name, code) in [
+            ("session", "item_in_agent_session"),
+            ("not-found", "project_not_found"),
+            ("taken-one", "item_id_taken"),
+            ("taken-many", "item_id_taken"),
+            ("write-failed", "item_write_failed"),
+            ("not-inside", "item_write_failed"),
+        ] {
+            match classify(
+                Sub::ItemNew,
+                Some(1),
+                fx(&format!("{name}.json")).as_bytes(),
+                b"",
+                1,
+            ) {
+                Outcome::Refused {
+                    refusal: Some(r), ..
+                } => assert_eq!(r.code, code, "{name}"),
+                o => panic!("{name}: {o:?}"),
+            }
+        }
+        for name in ["bad-slug", "bad-id"] {
+            assert!(matches!(
+                classify(
+                    Sub::ItemNew,
+                    Some(2),
+                    fx(&format!("{name}.json")).as_bytes(),
+                    b"",
+                    1
+                ),
+                Outcome::Usage {
+                    refusal: Some(_),
+                    ..
+                }
+            ));
+        }
+        // An exit 1 with no document may have written: uncertain, never a refusal.
+        assert!(matches!(
+            classify(Sub::ItemNew, Some(1), b"", b"boom", 1),
+            Outcome::Uncertain { .. }
+        ));
+        let main = classify(
+            Sub::ItemNew,
+            Some(2),
+            fx("probe-main.json").as_bytes(),
+            b"",
+            1,
+        );
+        assert!(names_item_new(&main), "{main:?}");
+        let old = classify(
+            Sub::ItemNew,
+            Some(2),
+            b"",
+            fx("probe-0.51.0.stderr.txt").as_bytes(),
+            1,
+        );
+        assert!(!names_item_new(&old), "{old:?}");
+        let check = fixture("shipmaster-103-104/item-check-usage-0.51.0.stderr.txt");
+        assert!(!names_item_new(&classify(
+            Sub::ItemNew,
+            Some(2),
+            b"",
+            check.as_bytes(),
+            1
+        )));
+        assert!(!names_item_new(&Outcome::Busy));
+    }
+
+    #[test]
+    fn item_new_argv_checks_the_id_and_the_slug_and_keeps_the_session_marks() {
+        let p = if cfg!(windows) {
+            "C:\\x\\loja"
+        } else {
+            "/x/loja"
+        };
+        let argv = build_item_new_argv(Path::new(p), "160", "a-person-starts-a-card").unwrap();
+        assert_eq!(
+            argv,
+            ["item", "new", p, "160", "a-person-starts-a-card", "--json"]
+        );
+        assert!(build_item_new_argv(Path::new("loja"), "160", "a").is_err());
+        for slug in [
+            "",
+            "-a",
+            "a-",
+            "a--b",
+            "A",
+            "a b",
+            "á",
+            "a_b",
+            &"a".repeat(61),
+        ] {
+            assert!(
+                build_item_new_argv(Path::new(p), "160", slug).is_err(),
+                "{slug}"
+            );
+        }
+        assert!(is_item_slug(&"a".repeat(60)) && is_item_slug("a-1-b2"));
+        for id in ["", "-1", "A", "_1"] {
+            assert!(build_item_new_argv(Path::new(p), id, "a").is_err(), "{id}");
+        }
+        assert!(is_write_argv(&argv));
+        assert!(!is_write_argv(&build_item_new_probe_argv()));
+        assert!(!is_write_argv(
+            &build_item_check_argv(Path::new(p), "160").unwrap()
+        ));
+        assert!(is_write_argv(
+            &build_answer_argv(Path::new(p), "a1", "retry").unwrap()
         ));
     }
 

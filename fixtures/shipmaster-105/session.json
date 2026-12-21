@@ -1,0 +1,17 @@
+{
+  "args": {},
+  "by": "shipmaster",
+  "code": "item_in_agent_session",
+  "command": "item new",
+  "lines": [
+    "shipmaster refused: shipmaster item new does not run inside an agent session that shipmaster started",
+    "Why: SHIPMASTER_SESSION or ORQ_SESSION is set, and shipmaster sets both in every agent session it starts; a session never writes a card for a person",
+    "Next: run shipmaster item new from your own shell, outside every agent session; if this shell is not one, run unset SHIPMASTER_SESSION ORQ_SESSION, then run shipmaster item new again"
+  ],
+  "next": "run shipmaster item new from your own shell, outside every agent session; if this shell is not one, run unset SHIPMASTER_SESSION ORQ_SESSION, then run shipmaster item new again",
+  "schema": "shipmaster-error",
+  "text": "shipmaster refused: shipmaster item new does not run inside an agent session that shipmaster started\nWhy: SHIPMASTER_SESSION or ORQ_SESSION is set, and shipmaster sets both in every agent session it starts; a session never writes a card for a person\nNext: run shipmaster item new from your own shell, outside every agent session; if this shell is not one, run unset SHIPMASTER_SESSION ORQ_SESSION, then run shipmaster item new again",
+  "version": 1,
+  "what": "shipmaster item new does not run inside an agent session that shipmaster started",
+  "why": "SHIPMASTER_SESSION or ORQ_SESSION is set, and shipmaster sets both in every agent session it starts; a session never writes a card for a person"
+}

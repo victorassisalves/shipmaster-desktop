@@ -84,6 +84,9 @@ const REFUSAL_ARGS = {
   project_not_found: ['path'],
   item_file_missing: ['path', 'item'],
   item_file_ambiguous: ['path', 'item', 'files'],
+  item_in_agent_session: [],
+  item_id_taken: ['path', 'item', 'files'],
+  item_write_failed: ['path', 'file'],
   usage: [],
   // The generic code: its title is the generic one (refusalTitle).
   refused: [],

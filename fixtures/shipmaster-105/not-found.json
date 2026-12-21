@@ -1,0 +1,19 @@
+{
+  "args": {
+    "path": "<root>/nao-existe"
+  },
+  "by": "shipmaster",
+  "code": "project_not_found",
+  "command": "item new",
+  "lines": [
+    "shipmaster refused: project <root>/nao-existe is not a folder",
+    "Why: shipmaster item new writes the item file in the project's folder",
+    "Next: give the path of the project's folder, as for shipmaster run"
+  ],
+  "next": "give the path of the project's folder, as for shipmaster run",
+  "schema": "shipmaster-error",
+  "text": "shipmaster refused: project <root>/nao-existe is not a folder\nWhy: shipmaster item new writes the item file in the project's folder\nNext: give the path of the project's folder, as for shipmaster run",
+  "version": 1,
+  "what": "project <root>/nao-existe is not a folder",
+  "why": "shipmaster item new writes the item file in the project's folder"
+}

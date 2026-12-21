@@ -7,6 +7,7 @@
 import { html, raw, str } from './html.js';
 import { arr, obj, offeredAnswers, safeUrl, CODES, docProblem, readyKnown } from './contract.js';
 import { wantsCheck } from './screens/ready.js';
+import { newItemForm, formMsgs, formInfo, formReady, pathOf as projectPath } from './screens/newitem.js';
 import { patch, forget } from './patch.js';
 import { anchorKeep, POINTER } from './anchor.js';
 import { LOCALES, makeI18n, pickLocale } from './i18n.js';
@@ -176,6 +177,12 @@ export function createApp(env) {
     /** @type {Map<string, import('./ui.js').ItemCheckRead>} */ checks: new Map(),
     /** The installed shipmaster has no `item check` (0.51.0 answers with its usage line): not read again until another queue opens. */
     noCheck: false,
+    /** Whether the installed shipmaster has `item new` (shipmaster item 105): null until its probe answers. */
+    /** @type {boolean | null} */ newOk: null,
+    /** The files `item new` wrote while the window is open, by panel key: the status lists only the queue file. */
+    /** @type {Map<string, import('./ui.js').NewFile>} */ newFiles: new Map(),
+    /** The "Novo item" form, while it is open. */
+    /** @type {import('./ui.js').NewItemForm | null} */ ni: null,
     /** The filter bar's state (Quadro, Roadmap, Precisa de você): in memory only, kept across screens. */
     f: emptyFilter(),
     /** The filter menu open now ('areas' or 'reasons'), if any. */
@@ -586,6 +593,8 @@ export function createApp(env) {
       prSeen: prSeen(),
       checks: UI.checks,
       noCheck: UI.noCheck,
+      newOk: UI.newOk === true,
+      newFiles: UI.newFiles,
     };
   }
 
@@ -941,6 +950,7 @@ export function createApp(env) {
     UI.noWatch = false;
     UI.checks.clear(); // another queue's projects
     UI.noCheck = false;
+    closeNewItem(false); // its projects belong to the old queue
     UI.f = emptyFilter(); // another queue's areas and reasons mean nothing here
     UI.fOpen = null;
     const fq = /** @type {HTMLInputElement | null} */ (document.getElementById('fq'));
@@ -1117,8 +1127,123 @@ export function createApp(env) {
     const entries = arr(obj(status).entries).map(obj);
     const open = UI.detail && entries.find((e) => e.project + '/' + e.item === UI.detail);
     if (open) add(open);
+    // A file item new wrote, not in the status yet: its panel reads its check too.
+    const wrote = !open && UI.detail ? UI.newFiles.get(UI.detail) : undefined;
+    if (wrote && pathOf(wrote.project)) out.push({ key: UI.detail || '', project: wrote.path, item: wrote.item });
     if (UI.view === 'board') for (const e of entries) if (wantsCheck(e, itemOf(status, e.project, e.item))) add(e);
     return out;
+  }
+  // ---- shipmaster item new (shipmaster item 105): the probe, the form and its write.
+  let probing = false;
+  /** Asks once whether the installed shipmaster has `item new`; only once the status has `ready` (item 103 or later). */
+  function probeNew() {
+    const status = sched.state.status;
+    if (UI.newOk !== null || probing || !env.invoke || !status || !readyKnown(status)) return;
+    probing = true;
+    const inv = env.invoke;
+    Promise.resolve()
+      .then(() => inv('orq_item_new_probe', {}))
+      .then(
+        (r) => {
+          if (typeof r === 'boolean') {
+            UI.newOk = r;
+            if (r) later();
+          }
+        },
+        () => {},
+      )
+      .finally(() => (probing = false));
+  }
+  /** Where the form lives: over the page, outside the screens, so a redraw never touches what is typed. */
+  function niWrap() {
+    let w = document.getElementById('niwrap');
+    if (!w) {
+      w = document.createElement('div');
+      w.id = 'niwrap';
+      document.body.append(w);
+    }
+    return w;
+  }
+  function openNewItem(/** @type {string} */ project) {
+    if (!UI.newOk || !sched.state.status) return;
+    UI.ni = { project: project && projectPath(sched.state.status, project) ? project : '', id: '', slug: '', busy: false, out: null };
+    niWrap().innerHTML = str(newItemForm(ctx(), UI.ni));
+    const f = document.getElementById(UI.ni.project ? 'ni-id' : 'ni-project');
+    if (f) f.focus();
+  }
+  /** Closes the form, with the focus back on the button that opened it. */
+  function closeNewItem(focus = true) {
+    if (!UI.ni) return;
+    const project = UI.ni.project;
+    UI.ni = null;
+    const w = document.getElementById('niwrap');
+    if (w) w.remove();
+    if (!focus) return;
+    const b = /** @type {HTMLElement | null} */ (
+      document.querySelector('[data-act="new-item"][data-v="' + cssEsc(project) + '"]') || document.querySelector('[data-act="new-item"]')
+    );
+    if (b) b.focus();
+  }
+  /** Rewrites only the form's parts that change, each only when it changes: the focus stays in the field. */
+  function niLive() {
+    const n = UI.ni;
+    if (!n) return;
+    const c = ctx();
+    const set = (/** @type {string} */ id, /** @type {string} */ markup) => {
+      const el = document.getElementById(id);
+      if (el && el.dataset.was !== markup) {
+        el.dataset.was = markup;
+        el.innerHTML = markup;
+      }
+    };
+    set('ni-live', str(formMsgs(c, n)));
+    set('ni-info', str(formInfo(c, n)));
+    const b = /** @type {HTMLButtonElement | null} */ (document.getElementById('ni-run'));
+    if (b) {
+      b.disabled = n.busy || !formReady(c.status, n);
+      b.textContent = i.t(n.busy ? 'newitem.running' : 'newitem.run');
+    }
+  }
+  /** Runs shipmaster item new for the form: on success, the new item's panel with its check. */
+  async function runNewItem() {
+    const n = UI.ni;
+    const status = sched.state.status;
+    if (!n || n.busy || !env.invoke || !formReady(status, n)) return;
+    const path = projectPath(status, n.project);
+    const queue = sched.state.queue;
+    n.busy = true;
+    n.out = null;
+    niLive();
+    let out;
+    try {
+      out = await env.invoke('orq_item_new', { project: path, item: n.id, slug: n.slug });
+    } catch (err) {
+      out = { kind: 'failed', exit: null, stderr: String(err) };
+    }
+    if (UI.ni !== n || sched.state.queue !== queue) return; // closed, or another queue opened
+    n.busy = false;
+    const o = obj(out);
+    const d = o.kind === 'ok' && !docProblem('item-new', o.doc) ? obj(o.doc) : null;
+    if (!d) {
+      n.out = out;
+      niLive();
+      const r = /** @type {HTMLElement | null} */ (document.querySelector('#ni-live [data-key="ni-refusal"], #ni-live [data-ni-outcome]'));
+      if (r) r.focus();
+      return;
+    }
+    const key = n.project + '/' + d.item;
+    UI.newFiles.set(key, {
+      project: n.project,
+      path,
+      item: String(d.item),
+      file: String(d.file),
+      title: typeof d.title === 'string' ? d.title : n.slug,
+      text: typeof d.text === 'string' ? d.text : '',
+    });
+    UI.checks.delete(key); // an earlier file with this id may have been read
+    closeNewItem(false);
+    toast(i.t('newitem.done', { file: String(d.file) }));
+    openDetail(key);
   }
   function refreshChecks() {
     if (checking) {
@@ -1250,6 +1375,9 @@ export function createApp(env) {
       $('fq').focus();
     } else if (b.dataset.act === 'go') go(v);
     else if (b.dataset.act === 'detail') openDetail(v);
+    else if (b.dataset.act === 'new-item') openNewItem(v);
+    else if (b.dataset.act === 'new-item-close') closeNewItem();
+    else if (b.dataset.act === 'new-item-run') runNewItem();
     else if (b.dataset.act === 'detail-live') openDetail(v, true);
     else if (b.dataset.act === 'detail-close') closeDetail();
     else if (b.dataset.act === 'watch-read' && UI.watch) watchTick();
@@ -1357,6 +1485,17 @@ export function createApp(env) {
     // Only from inside the dialog (or with the focus nowhere): Escape in the queue field is the field's.
     const act = document.activeElement;
     const typing = !!(act && act.closest('input, select, textarea, [contenteditable]'));
+    // The "Novo item" form: Escape closes it (never while it writes); Enter in a field runs it.
+    if (UI.ni && ev.key === ESCAPE && !UI.ni.busy) {
+      ev.preventDefault();
+      closeNewItem();
+      return;
+    }
+    if (UI.ni && ev.key === ENTER && act && (act.id === 'ni-id' || act.id === 'ni-slug')) {
+      ev.preventDefault();
+      runNewItem();
+      return;
+    }
     // The search: Escape clears it, and with it empty lets the focus go. It never closes a panel.
     if (ev.key === ESCAPE && act && act.id === 'fq') {
       const fq = /** @type {HTMLInputElement} */ (act);
@@ -1394,7 +1533,11 @@ export function createApp(env) {
     const el = /** @type {HTMLInputElement} */ (ev.target);
     if (el.id === 'qf') el.dataset.draft = el.value.trim() && el.value !== sched.state.queue ? 'yes' : '';
     else if (el.id === 'notetext') typedNote(el.value);
-    else if (el.id === 'fq') {
+    else if (UI.ni && (el.id === 'ni-id' || el.id === 'ni-slug')) {
+      UI.ni[el.id === 'ni-id' ? 'id' : 'slug'] = el.value;
+      if (!UI.ni.busy) UI.ni.out = null;
+      niLive();
+    } else if (el.id === 'fq') {
       UI.f.q = el.value;
       filtered();
     }
@@ -1408,7 +1551,11 @@ export function createApp(env) {
   });
   document.addEventListener('change', (ev) => {
     const el = /** @type {HTMLElement} */ (ev.target);
-    if (el.id === 'lang') setLocale(/** @type {HTMLSelectElement} */ (el).value);
+    if (el.id === 'ni-project' && UI.ni) {
+      UI.ni.project = /** @type {HTMLSelectElement} */ (el).value;
+      if (!UI.ni.busy) UI.ni.out = null;
+      niLive();
+    } else if (el.id === 'lang') setLocale(/** @type {HTMLSelectElement} */ (el).value);
     else if (el.dataset.fkey === 'areas' || el.dataset.fkey === 'reasons') {
       const k = el.dataset.fkey;
       const v = /** @type {HTMLInputElement} */ (el).value;
@@ -1456,6 +1603,7 @@ export function createApp(env) {
     await sched.refresh();
     refreshHints();
     refreshChecks();
+    probeNew();
     await sched.wantReports(wantsReports());
     if (old && UI.fatal && UI.fatalCycle < n) {
       UI.fatal = null;
@@ -1473,6 +1621,7 @@ export function createApp(env) {
       await sched.setQueue(queue);
       refreshHints();
       refreshChecks();
+      probeNew();
     } else render();
   }
 

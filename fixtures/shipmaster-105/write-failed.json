@@ -1,0 +1,20 @@
+{
+  "args": {
+    "file": "docs/items/item-173-x.md",
+    "path": "<root>/loja"
+  },
+  "by": "shipmaster",
+  "code": "item_write_failed",
+  "command": "item new",
+  "lines": [
+    "shipmaster refused: shipmaster item new cannot write docs/items/item-173-x.md in <root>/loja",
+    "Why: creating the file failed: Permission denied (os error 13)",
+    "Next: fix what the Why line says, then run shipmaster item new again"
+  ],
+  "next": "fix what the Why line says, then run shipmaster item new again",
+  "schema": "shipmaster-error",
+  "text": "shipmaster refused: shipmaster item new cannot write docs/items/item-173-x.md in <root>/loja\nWhy: creating the file failed: Permission denied (os error 13)\nNext: fix what the Why line says, then run shipmaster item new again",
+  "version": 1,
+  "what": "shipmaster item new cannot write docs/items/item-173-x.md in <root>/loja",
+  "why": "creating the file failed: Permission denied (os error 13)"
+}

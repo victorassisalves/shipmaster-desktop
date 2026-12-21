@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-orq-item-new-probe"
+description = "Enables the orq_item_new_probe command without any pre-configured scope."
+commands.allow = ["orq_item_new_probe"]
+
+[[permission]]
+identifier = "deny-orq-item-new-probe"
+description = "Denies the orq_item_new_probe command without any pre-configured scope."
+commands.deny = ["orq_item_new_probe"]

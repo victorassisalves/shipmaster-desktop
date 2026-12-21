@@ -14,6 +14,8 @@ fn main() {
         "orq_answer",
         "orq_watch",
         "orq_item_check",
+        "orq_item_new",
+        "orq_item_new_probe",
         "log_front",
         "notices_config",
     ]);
