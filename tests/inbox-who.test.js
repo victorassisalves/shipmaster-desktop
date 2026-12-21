@@ -78,7 +78,10 @@ const unescape = (/** @type {string} */ s) =>
     .replace(/&amp;/g, '&');
 /** The groups on screen, each with the ids in it. */
 const groups = (/** @type {string} */ h) =>
-  [...h.matchAll(/<section data-group="(\w+)">([\s\S]*?)<\/section>/g)].map((m) => [m[1], [...m[2].matchAll(/data-id="([^"]+)" data-who/g)].map((x) => x[1])]);
+  [...h.matchAll(/<section data-group="(\w+)">([\s\S]*?)<\/section>/g)].map((m) => [
+    m[1],
+    [...m[2].matchAll(/data-id="([^"]+)"\s+data-who/g)].map((x) => x[1]),
+  ]);
 /** What a card shows before its Detalhes. */
 const face = (/** @type {string} */ h) => h.slice(h.indexOf('data-who='), h.indexOf('<details class="small'));
 const copies = (/** @type {string} */ h) => [...h.matchAll(/data-act="copy"\s+data-v="([^"]*)"/g)].map((m) => unescape(m[1]));

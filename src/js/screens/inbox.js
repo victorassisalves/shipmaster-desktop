@@ -13,7 +13,12 @@ import {
   changeReopen,
   changeUnread,
   offeredAnswers,
+  ownNext,
+  prClosed,
+  prNewHead,
   refusalHead,
+  safeUrl,
+  secondPr,
   takesVerdict,
   unreadRefused,
   EVIDENCE_KEYS,
@@ -83,6 +88,21 @@ function plainOf(c, pe) {
       ? [i.t('plain.change_left'), i.t('plain.change_left_do')]
       : [i.t('plain.change_moved'), i.t('plain.change_moved_do')];
   }
+  // 2026-12-20 (the real window with shipmaster 0.51.0): stops told by the refusal's exact text.
+  const sp = secondPr(pe);
+  if (sp) return [i.t('plain.second_pr', sp), i.t('plain.second_pr_do', sp)];
+  const pc = prClosed(pe);
+  if (pc)
+    return [
+      i.t(pc.again ? 'plain.pr_closed_again' : 'plain.pr_closed', { pr: pc.n }),
+      [
+        i.t(changeUnread(pe) ? 'plain.pr_closed_do_change' : 'plain.pr_closed_do', { pr: pc.n }),
+        i.t('plain.pr_closed_stops'),
+        i.t(pc.again ? 'plain.pr_closed_next' : 'plain.pr_closed_first'),
+      ].join(' '),
+    ];
+  const nh = prNewHead(pe);
+  if (nh) return [i.t('plain.pr_new_head', { pr: nh.n }), i.t('plain.pr_new_head_do', { commit: nh.x.slice(0, 12) })];
   if (changeUnread(pe))
     return [
       i.t('plain.change_unread'),
@@ -153,14 +173,82 @@ export function askAgent(c, pe, request = '') {
   ].join('\n');
 }
 
+/**
+ * The PR a card shows: the entry's; else the one an earlier pending read showed for the item with
+ * that number; else the number alone. @param {Ctx} c @param {Pe} pe @param {number} n
+ */
+function prKnown(c, pe, n) {
+  const own = obj(pe.pr);
+  if (own.number === n) return { number: n, url: safeUrl(own.url) };
+  const seen = c.prSeen && c.prSeen.get(pe.project + '/' + pe.item);
+  return seen && seen.number === n ? seen : { number: n, url: null };
+}
+
+/** Details: the PR (the new one and the old one, on a second PR). @param {Ctx} c @param {Pe} pe */
+function prRows(c, pe) {
+  const { i } = c;
+  const row = (/** @type {unknown} */ n, /** @type {unknown} */ url, /** @type {string} */ note) =>
+    html`<div class="mt4" data-pr="${n}">
+      <b>${i.t('inbox.pr', { pr: n })}</b>${url ? html` <span class="mono muted">${url}</span>` : ''}${
+        note ? html` <span class="muted" data-pr-note>${i.t('ui.paren_tight', { x: i.t(note) })}</span>` : ''
+      }
+    </div>`;
+  const sp = secondPr(pe);
+  if (sp) {
+    const old = obj(pe.pr).number === sp.from ? obj(pe.pr).url : null;
+    return html`${row(sp.to, sp.url, 'inbox.pr_new')}${row(sp.from, old, 'inbox.pr_old')}`;
+  }
+  if (pe.pr) return row(obj(pe.pr).number, obj(pe.pr).url, '');
+  const pc = prClosed(pe) || prNewHead(pe);
+  if (!pc) return '';
+  const k = prKnown(c, pe, pc.n);
+  const url = k.url || ('url' in pc ? pc.url : null);
+  return row(pc.n, url, url ? 'inbox.pr_seen' : 'inbox.pr_from_refusal');
+}
+
+/** On the card: the link of the PR the person acts on (the new one, the one to reopen, the one with the commit). @param {Ctx} c @param {Pe} pe */
+function prLink(c, pe) {
+  const { i } = c;
+  const sp = secondPr(pe);
+  const pc = !sp && prClosed(pe);
+  const nh = !sp && !pc && prNewHead(pe);
+  const [n, url, label] = sp
+    ? [sp.to, sp.url, 'inbox.copy_pr']
+    : pc
+      ? [pc.n, prKnown(c, pe, pc.n).url || pc.url, 'inbox.copy_pr_reopen']
+      : nh
+        ? [nh.n, prKnown(c, pe, nh.n).url, 'inbox.copy_pr']
+        : [0, null, ''];
+  return url
+    ? html`<div class="row mt6" data-prlink="${n}">
+        <button class="btn sm" data-act="copy" data-v="${url}" data-key="prlink-${pe.id}">${i.t(label, { pr: n })}</button>
+      </div>`
+    : '';
+}
+
+/** Details: the next step. Where the refusal's Next is the step, the general `next` comes below it, marked. @param {Ctx} c @param {Pe} pe @param {unknown} next */
+function nextRows(c, pe, next) {
+  const { i } = c;
+  const own = ownNext(pe);
+  if (!own) return next ? html`<div class="mt4" data-next><b>${i.t('inbox.next')}</b> <span class="mono" lang="en">${next}</span></div>` : '';
+  const sp = secondPr(pe);
+  return html`<div class="mt4" data-next="refusal">
+      <b>${i.t(sp ? 'inbox.next_by_hand' : 'inbox.next_refusal')}</b> <span class="mono" lang="en">${own}</span>
+    </div>
+    <div class="mt4 muted" data-next="general">
+      <b>${i.t('inbox.next_general')}</b>
+      ${i.t('ui.paren_tight', { x: sp ? i.t('inbox.next_general_second', { pr: sp.from }) : i.t('inbox.next_general_cap') })}:
+      <span class="mono" lang="en">${pe.next}</span>
+    </div>`;
+}
+
 /** @param {Ctx} c @param {Pe} pe */
 function card(c, pe) {
   const { i } = c;
   const action = actionCode(pe.action);
   const who = whoOf(pe);
   const [what, todo] = plainOf(c, pe);
-  const ev = obj(pe.evidence),
-    pr = pe.pr ? obj(pe.pr) : null;
+  const ev = obj(pe.evidence);
   const title = pe.item == null ? '' : titleOf(itemOf(c.status, pe.project, pe.item));
   const evidence = EVIDENCE_KEYS.filter((k) => typeof ev[/** @type {keyof typeof ev} */ (k)] === 'string' && ev[/** @type {keyof typeof ev} */ (k)]);
   const refusal = arr(pe.refusal).filter((l) => typeof l === 'string');
@@ -183,10 +271,19 @@ function card(c, pe) {
     : '';
   const key = pe.project + '/' + pe.item; // detailKey of its status entry
   const inStatus = arr(obj(c.status).entries).some((e) => detailKey(obj(e)) === key);
-  return html`<div class="card pend mb8" data-id="${pe.id}" data-who="${who}" data-action="${action}" data-key="entry-${pe.id}" tabindex="-1">
+  return html`<div
+    class="card pend mb8"
+    data-id="${pe.id}"
+    data-who="${who}"
+    data-action="${action}"
+    data-key="entry-${pe.id}"
+    data-anchor="${pe.item == null ? 'who ' + pe.project + ' ' + pe.id : 'who ' + pe.project + '/' + pe.item}"
+    tabindex="-1"
+  >
     <div><b class="mono">${nameOf(c, pe)}</b>${title ? html` - <b>${title}</b>` : ''}</div>
     <p class="mt4 mb0" data-what>${what}</p>
     <p class="small muted mt4 mb0" data-todo><b>${i.t('inbox.todo')}</b> ${todo}</p>
+    ${prLink(c, pe)}
     ${
       verdict
         ? html`<div class="small mt6" data-judge>
@@ -235,9 +332,7 @@ function card(c, pe) {
         ><span class="badge">${i.label('reason', pe.reason)}</span>
       </div>
       <div class="mt6" title="${i.t('inbox.why_tip')}"><b>${i.t('inbox.why')}</b> <span class="mono" lang="en">${pe.why}</span></div>
-      ${next ? html`<div class="mt4" data-next><b>${i.t('inbox.next')}</b> <span class="mono" lang="en">${next}</span></div>` : ''}
-      ${pr ? html`<div class="mt4" data-pr="${pr.number}"><b>${i.t('inbox.pr', { pr: pr.number })}</b> <span class="mono muted">${pr.url}</span></div>` : ''}
-      ${refusal.length && !whole ? html`<pre class="pre mt6" lang="en" data-refusal>${refusal.join('\n')}</pre>` : ''}
+      ${nextRows(c, pe, next)} ${prRows(c, pe)} ${refusal.length && !whole ? html`<pre class="pre mt6" lang="en" data-refusal>${refusal.join('\n')}</pre>` : ''}
       ${
         command
           ? html`<div class="row mt6"><code class="mono grow break" data-command>${command}</code>${who === 'agent' ? copy('inbox.copy', command) : ''}</div>`
@@ -307,8 +402,11 @@ function answerControls(c, pe) {
   const anyBusy = !!(st && st.ask && st.ask.phase === 'busy');
   const locked = !!(st && st.locked);
   const label = (/** @type {string} */ ch) => i.t(answerLabel(ch));
-  // orq item 151: a retry is the way to push a change that may not be on the PR.
-  const main = (/** @type {string} */ ch) => (ch === 'retry' && changeUnread(pe) && !unreadRefused(pe) ? 'primary' : '');
+  // orq item 151: a retry is the way to push a change that may not be on the PR; on a second PR
+  // it waits for the new one's merge, and on a reopened PR it waits again.
+  const main = (/** @type {string} */ ch) => (ch === 'retry' && ((changeUnread(pe) && !unreadRefused(pe)) || secondPr(pe) || prClosed(pe)) ? 'primary' : '');
+  const sp = secondPr(pe);
+  const pc = prClosed(pe);
   const button = (/** @type {string} */ ch) =>
     ask && ask.phase === 'busy' && ask.choice === ch
       ? html`<button class="btn sm" disabled aria-busy="true" data-answer="${ch}" data-key="answer-${id}-${ch}" data-busy>${i.t('answer.busy')}</button>`
@@ -337,6 +435,14 @@ function answerControls(c, pe) {
           ${
             ask.choice === 'retry' && fixStuck(c.status, c.reports, pe)
               ? html`<p class="small mt4 mb0" data-warn><b>${i.t('note.attention')}</b> ${i.t('note.warn_plain')}</p>`
+              : ''
+          }
+          ${ask.choice === 'retry' && sp ? html`<p class="small mt4 mb0" data-warn="second-pr">${i.t('answer.retry_second_pr', { pr: sp.to })}</p>` : ''}
+          ${
+            ask.choice === 'retry' && pc
+              ? html`<p class="small mt4 mb0" data-warn="pr-closed">
+                  <b>${i.t('answer.retry_pr_closed_before')}</b> ${i.t('answer.retry_pr_closed', { pr: pc.n })}
+                </p>`
               : ''
           }
           <div class="row mt6">

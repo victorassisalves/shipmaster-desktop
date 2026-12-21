@@ -1,0 +1,367 @@
+{
+  "entries": [
+    {
+      "answer": null,
+      "area": null,
+      "closure": null,
+      "holder": null,
+      "item": "901",
+      "list": "now",
+      "listed": true,
+      "message": {
+        "at": "2026-12-21T01:52:58.523Z",
+        "attempt": null,
+        "choice": "retry",
+        "id": "pc/901/ok_end/green-1",
+        "note": null,
+        "phase": null,
+        "result": null,
+        "state": "done",
+        "to": "agent"
+      },
+      "phase": null,
+      "project": "pc",
+      "reason": null,
+      "start": null,
+      "state": "running",
+      "text": "running (pid 91130)"
+    },
+    {
+      "answer": null,
+      "area": null,
+      "closure": null,
+      "holder": null,
+      "item": "901",
+      "list": "now",
+      "listed": true,
+      "message": null,
+      "phase": null,
+      "project": "ph",
+      "reason": null,
+      "start": null,
+      "state": "running",
+      "text": "running (pid 82779)"
+    },
+    {
+      "answer": null,
+      "area": null,
+      "closure": null,
+      "holder": null,
+      "item": "901",
+      "list": "now",
+      "listed": true,
+      "message": null,
+      "phase": null,
+      "project": "ps",
+      "reason": null,
+      "start": null,
+      "state": "running",
+      "text": "running (pid 82781)"
+    },
+    {
+      "answer": null,
+      "area": null,
+      "closure": null,
+      "holder": null,
+      "item": "901",
+      "list": "now",
+      "listed": true,
+      "message": null,
+      "phase": "green",
+      "project": "pk",
+      "reason": "ok_end",
+      "start": null,
+      "state": "waits_for_person",
+      "text": "waits for a person: green ended ok"
+    }
+  ],
+  "file": "<root>/queues/q.toml",
+  "item_locks_error": null,
+  "limits": {
+    "runners": {
+      "allowed": 1,
+      "used": 0
+    },
+    "sessions": {
+      "allowed": 2,
+      "used": 0
+    },
+    "wip": {
+      "allowed": 4,
+      "used": 4
+    }
+  },
+  "projects": [
+    {
+      "card_gate": false,
+      "in_progress": [
+        "901"
+      ],
+      "items": [
+        {
+          "areas": "a",
+          "branches": [
+            "item/901-w"
+          ],
+          "card": {
+            "complete": false,
+            "criteria": 0,
+            "gaps": [
+              "section",
+              "criteria"
+            ],
+            "text": "no ## Discovery card section, no numbered line under ## Acceptance criteria"
+          },
+          "display_id": "PC-901",
+          "held_areas": "a",
+          "id": "901",
+          "item_file_error": null,
+          "item_lock": {
+            "areas": "a",
+            "held": true,
+            "path": "<root>/queues/q.toml.orq/items/pc-901.lock",
+            "pid": 91130,
+            "since": "2026-12-21T01:53:25.655Z"
+          },
+          "item_lock_error": null,
+          "last_row": {
+            "at": "2026-12-21T01:51:43.496Z",
+            "attempt": 1,
+            "kind": "end",
+            "phase": "green",
+            "result": "ok"
+          },
+          "old_layout": false,
+          "run_lock": null,
+          "run_lock_error": null,
+          "step": "merge_wait",
+          "title": "PR fechado sem merge",
+          "worktree": "<root>/pc.orq/item-901"
+        }
+      ],
+      "key": "PC",
+      "name": "pc",
+      "path": "<root>/pc",
+      "problem": null,
+      "stale_base": "not_checked",
+      "stale_base_behind": null,
+      "stale_base_detail": "no origin remote",
+      "wip": {
+        "allowed": 2,
+        "used": 1
+      }
+    },
+    {
+      "card_gate": false,
+      "in_progress": [
+        "901"
+      ],
+      "items": [
+        {
+          "areas": "a",
+          "branches": [
+            "item/901-w"
+          ],
+          "card": {
+            "complete": false,
+            "criteria": 0,
+            "gaps": [
+              "section",
+              "criteria"
+            ],
+            "text": "no ## Discovery card section, no numbered line under ## Acceptance criteria"
+          },
+          "display_id": "PH-901",
+          "held_areas": "a",
+          "id": "901",
+          "item_file_error": null,
+          "item_lock": {
+            "areas": "a",
+            "held": true,
+            "path": "<root>/queues/q.toml.orq/items/ph-901.lock",
+            "pid": 82779,
+            "since": "2026-12-21T01:51:34.279Z"
+          },
+          "item_lock_error": null,
+          "last_row": {
+            "at": "2026-12-21T01:51:43.506Z",
+            "attempt": 1,
+            "kind": "end",
+            "phase": "green",
+            "result": "ok"
+          },
+          "old_layout": false,
+          "run_lock": null,
+          "run_lock_error": null,
+          "step": "merge_wait",
+          "title": "Commit novo no PR",
+          "worktree": "<root>/ph.orq/item-901"
+        }
+      ],
+      "key": "PH",
+      "name": "ph",
+      "path": "<root>/ph",
+      "problem": null,
+      "stale_base": "not_checked",
+      "stale_base_behind": null,
+      "stale_base_detail": "no origin remote",
+      "wip": {
+        "allowed": 2,
+        "used": 1
+      }
+    },
+    {
+      "card_gate": false,
+      "in_progress": [
+        "901"
+      ],
+      "items": [
+        {
+          "areas": "a",
+          "branches": [
+            "item/901-w"
+          ],
+          "card": {
+            "complete": false,
+            "criteria": 0,
+            "gaps": [
+              "section",
+              "criteria"
+            ],
+            "text": "no ## Discovery card section, no numbered line under ## Acceptance criteria"
+          },
+          "display_id": "PK-901",
+          "held_areas": "a",
+          "id": "901",
+          "item_file_error": null,
+          "item_lock": {
+            "areas": "a",
+            "held": false,
+            "path": "<root>/queues/q.toml.orq/items/pk-901.lock",
+            "pid": 82783,
+            "since": "2026-12-21T01:51:34.284Z"
+          },
+          "item_lock_error": null,
+          "last_row": {
+            "at": "2026-12-21T01:51:39.424Z",
+            "attempt": 1,
+            "kind": "end",
+            "phase": "green",
+            "result": "ok"
+          },
+          "old_layout": false,
+          "run_lock": null,
+          "run_lock_error": null,
+          "step": null,
+          "title": "Teto de CI",
+          "worktree": "<root>/pk.orq/item-901"
+        }
+      ],
+      "key": "PK",
+      "name": "pk",
+      "path": "<root>/pk",
+      "problem": null,
+      "stale_base": "not_checked",
+      "stale_base_behind": null,
+      "stale_base_detail": "no origin remote",
+      "wip": {
+        "allowed": 2,
+        "used": 1
+      }
+    },
+    {
+      "card_gate": false,
+      "in_progress": [
+        "901"
+      ],
+      "items": [
+        {
+          "areas": "a",
+          "branches": [
+            "item/901-w"
+          ],
+          "card": {
+            "complete": false,
+            "criteria": 0,
+            "gaps": [
+              "section",
+              "criteria"
+            ],
+            "text": "no ## Discovery card section, no numbered line under ## Acceptance criteria"
+          },
+          "display_id": "PS-901",
+          "held_areas": "a",
+          "id": "901",
+          "item_file_error": null,
+          "item_lock": {
+            "areas": "a",
+            "held": true,
+            "path": "<root>/queues/q.toml.orq/items/ps-901.lock",
+            "pid": 82781,
+            "since": "2026-12-21T01:51:34.274Z"
+          },
+          "item_lock_error": null,
+          "last_row": {
+            "at": "2026-12-21T01:51:39.350Z",
+            "attempt": 1,
+            "kind": "end",
+            "phase": "green",
+            "result": "ok"
+          },
+          "old_layout": false,
+          "run_lock": null,
+          "run_lock_error": null,
+          "step": "merge_wait",
+          "title": "Segundo PR",
+          "worktree": "<root>/ps.orq/item-901"
+        }
+      ],
+      "key": "PS",
+      "name": "ps",
+      "path": "<root>/ps",
+      "problem": null,
+      "stale_base": "not_checked",
+      "stale_base_behind": null,
+      "stale_base_detail": "no origin remote",
+      "wip": {
+        "allowed": 2,
+        "used": 1
+      }
+    }
+  ],
+  "schema": "shipmaster-status",
+  "slots": {
+    "runners": [
+      {
+        "alive": null,
+        "detail": null,
+        "index": 1,
+        "path": "<root>/queues/q.toml.orq/runner-1.lock",
+        "pid": null,
+        "session_dir": null,
+        "state": "free"
+      }
+    ],
+    "sessions": [
+      {
+        "alive": null,
+        "detail": null,
+        "index": 1,
+        "path": "<root>/queues/q.toml.orq/session-1.lock",
+        "pid": null,
+        "session_dir": null,
+        "state": "free"
+      },
+      {
+        "alive": null,
+        "detail": null,
+        "index": 2,
+        "path": "<root>/queues/q.toml.orq/session-2.lock",
+        "pid": null,
+        "session_dir": null,
+        "state": "free"
+      }
+    ]
+  },
+  "version": 1
+}

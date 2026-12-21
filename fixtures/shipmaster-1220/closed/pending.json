@@ -1,0 +1,209 @@
+{
+  "count": 4,
+  "entries": [
+    {
+      "accepts": [
+        {
+          "choice": "retry",
+          "note": "optional",
+          "to": "agent"
+        }
+      ],
+      "action": "pr_stage",
+      "answer": null,
+      "answers": [
+        "retry",
+        "hold"
+      ],
+      "attempt": 1,
+      "branches": [
+        "item/901-w"
+      ],
+      "command": {
+        "argv": [
+          "<shipmaster>",
+          "run",
+          "<root>/pc",
+          "901",
+          "--worktree",
+          "--queue=<root>/queues/q.toml",
+          "--ci-cap=1"
+        ],
+        "text": "<shipmaster> run <root>/pc 901 --worktree --queue=<root>/queues/q.toml --ci-cap=1"
+      },
+      "decisions": [],
+      "evidence": {
+        "item_file": "<root>/pc/docs/items/item-901-w.md",
+        "journal": "<root>/pc/.git/orq/journal.jsonl",
+        "log": "<root>/queues/q.toml.orq/logs/pc-901.log",
+        "worktree": "<root>/pc.orq/item-901",
+        "wrong_test_report": null
+      },
+      "held": false,
+      "id": "pc/901/ok_end/green-1",
+      "item": "901",
+      "list": "now",
+      "merged": null,
+      "next": "the PR stage stopped; merge PR #16 yourself once its checks pass (shipcraft merge 16; shipmaster never merges), then run the command, which sees the merge, ends the item and removes its worktree; run it before the merge and it waits for the merge again, starts a paid fix or review, or refuses again",
+      "phase": "green",
+      "pr": {
+        "number": 16,
+        "url": "https://example.invalid/pull/16"
+      },
+      "project": "pc",
+      "reason": "ok_end",
+      "refusal": [
+        "shipmaster refused: PR #16 was closed without a merge",
+        "Why: gh pr view 16 says CLOSED and gives no merge commit",
+        "Next: reopen it at https://example.invalid/pull/16 and merge it yourself with shipcraft merge 16, or start the item over as AGENTS.md says; shipmaster run does not resume"
+      ],
+      "why": "waits for a person: green ended ok",
+      "wrong_test": null
+    },
+    {
+      "accepts": [
+        {
+          "choice": "change",
+          "note": "required",
+          "to": "agent"
+        }
+      ],
+      "action": "merge",
+      "answer": null,
+      "answers": [],
+      "attempt": null,
+      "branches": [
+        "item/901-w"
+      ],
+      "command": null,
+      "decisions": [],
+      "evidence": {
+        "item_file": "<root>/ph/docs/items/item-901-w.md",
+        "journal": "<root>/ph/.git/orq/journal.jsonl",
+        "log": "<root>/queues/q.toml.orq/logs/ph-901.log",
+        "worktree": "<root>/ph.orq/item-901",
+        "wrong_test_report": null
+      },
+      "held": false,
+      "id": "ph/901/merge_wait",
+      "item": "901",
+      "list": "now",
+      "merged": null,
+      "next": "merge PR #20 yourself once you checked it (shipcraft merge 20, or the button on its page; shipmaster never merges); the shipmaster run that waits sees the merge, ends the item and removes its worktree",
+      "phase": null,
+      "pr": {
+        "number": 20,
+        "url": "https://example.invalid/pull/20"
+      },
+      "project": "ph",
+      "reason": "merge_wait",
+      "refusal": null,
+      "why": "running (pid 82779); shipmaster run waits for your merge of PR #20",
+      "wrong_test": null
+    },
+    {
+      "accepts": [
+        {
+          "choice": "change",
+          "note": "required",
+          "to": "agent"
+        }
+      ],
+      "action": "merge",
+      "answer": null,
+      "answers": [],
+      "attempt": null,
+      "branches": [
+        "item/901-w"
+      ],
+      "command": null,
+      "decisions": [],
+      "evidence": {
+        "item_file": "<root>/ps/docs/items/item-901-w.md",
+        "journal": "<root>/ps/.git/orq/journal.jsonl",
+        "log": "<root>/queues/q.toml.orq/logs/ps-901.log",
+        "worktree": "<root>/ps.orq/item-901",
+        "wrong_test_report": null
+      },
+      "held": false,
+      "id": "ps/901/merge_wait",
+      "item": "901",
+      "list": "now",
+      "merged": null,
+      "next": "merge PR #17 yourself once you checked it (shipcraft merge 17, or the button on its page; shipmaster never merges); the shipmaster run that waits sees the merge, ends the item and removes its worktree",
+      "phase": null,
+      "pr": {
+        "number": 17,
+        "url": "https://example.invalid/pull/17"
+      },
+      "project": "ps",
+      "reason": "merge_wait",
+      "refusal": null,
+      "why": "running (pid 82781); shipmaster run waits for your merge of PR #17",
+      "wrong_test": null
+    },
+    {
+      "accepts": [
+        {
+          "choice": "retry",
+          "note": "optional",
+          "to": "agent"
+        }
+      ],
+      "action": "pr_stage",
+      "answer": null,
+      "answers": [
+        "retry",
+        "hold"
+      ],
+      "attempt": 1,
+      "branches": [
+        "item/901-w"
+      ],
+      "command": {
+        "argv": [
+          "<shipmaster>",
+          "run",
+          "<root>/pk",
+          "901",
+          "--worktree",
+          "--queue=<root>/queues/q.toml",
+          "--ci-cap=1"
+        ],
+        "text": "<shipmaster> run <root>/pk 901 --worktree --queue=<root>/queues/q.toml --ci-cap=1"
+      },
+      "decisions": [],
+      "evidence": {
+        "item_file": "<root>/pk/docs/items/item-901-w.md",
+        "journal": "<root>/pk/.git/orq/journal.jsonl",
+        "log": "<root>/queues/q.toml.orq/logs/pk-901.log",
+        "worktree": "<root>/pk.orq/item-901",
+        "wrong_test_report": null
+      },
+      "held": false,
+      "id": "pk/901/ok_end/green-1",
+      "item": "901",
+      "list": "now",
+      "merged": null,
+      "next": "the PR stage stopped; merge PR #21 yourself once its checks pass (shipcraft merge 21; shipmaster never merges), then run the command, which sees the merge, ends the item and removes its worktree; run it before the merge and it waits for the merge again, starts a paid fix or review, or refuses again",
+      "phase": "green",
+      "pr": {
+        "number": 21,
+        "url": "https://example.invalid/pull/21"
+      },
+      "project": "pk",
+      "reason": "ok_end",
+      "refusal": [
+        "shipmaster refused: item 901 reached its CI round cap on PR #21 (1 failure in a row)",
+        "Why: shipcraft/ci is failure at 7b4c76c4804b35b9c8cf51844f7668ff31370638: on this machine: CI failed; shipmaster starts no fix session past the cap, and the item waits for a person",
+        "Next: read Shipcraft's CI log (shipcraft/output/ci.log in this checkout's git dir) and fix the failure on item/901-w as AGENTS.md says, then run shipcraft pr on item/901-w and merge it yourself with shipcraft merge 21"
+      ],
+      "why": "waits for a person: green ended ok",
+      "wrong_test": null
+    }
+  ],
+  "file": "<root>/queues/q.toml",
+  "held": 0,
+  "schema": "shipmaster-pending",
+  "version": 1
+}

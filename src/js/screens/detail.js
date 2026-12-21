@@ -64,7 +64,15 @@ export function detailPanel(c) {
   const w = c.watch && c.watch.key === detailKey(e) ? c.watch : null;
   const live = liveSection(i, w, binOf(c));
   const liveTop = e.state === 'running';
-  return html`<aside class="drawer" role="dialog" aria-modal="false" aria-labelledby="drawer-title" data-detail="${detailKey(e)}" data-key="detail-drawer">
+  return html`<aside
+    class="drawer"
+    data-anchor-root
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="drawer-title"
+    data-detail="${detailKey(e)}"
+    data-key="detail-drawer"
+  >
     <div class="row">
       ${
         displayIdOf(it)

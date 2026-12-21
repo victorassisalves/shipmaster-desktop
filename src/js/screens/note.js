@@ -6,7 +6,7 @@
 // never "delivered". The same box decides about a reported test (orq item 146) and asks for a
 // change on a PR that waits for the merge (item 147); both approved on 2026-12-17.
 import { html, raw } from '../html.js';
-import { VERDICTS, arr, obj, actionCode, changeLost, changeUnread, takesVerdict } from '../contract.js';
+import { VERDICTS, arr, obj, actionCode, changeLost, changeUnread, prClosed, prNewHead, secondPr, takesVerdict } from '../contract.js';
 import { cmd, itemOf, titleOf, nameOf, quote, inScope } from '../ui.js';
 import { pendingPasses } from '../filters.js';
 import {
@@ -66,7 +66,7 @@ export function noteButton(c, pe) {
   const st = c.answer;
   const off = !!(st && (st.session || st.locked || (st.ask && st.ask.phase === 'busy')));
   return html`<button
-      class="btn sm ${mode === 'change' || changeUnread(pe) ? '' : 'primary'}"
+      class="btn sm ${mode === 'change' || changeUnread(pe) || prClosed(pe) || prNewHead(pe) ? '' : 'primary'}"
       data-act="${again ? 'note-reuse' : 'note-open'}"
       data-v="${pe.id}"
       data-key="note-open-${pe.id}"
@@ -203,7 +203,15 @@ export function noteBox(c, pe) {
  * @param {Pe} pe @returns {'you' | 'agent' | 'delivered'}
  */
 export const whoOf = (pe) =>
-  changeLost(pe) ? 'you' : pe.merged ? 'delivered' : takesVerdict(pe) ? 'you' : pe.action === 'rerun' || pe.action === 'pr_stage' ? 'agent' : 'you';
+  changeLost(pe) || secondPr(pe) || prClosed(pe) || prNewHead(pe)
+    ? 'you'
+    : pe.merged
+      ? 'delivered'
+      : takesVerdict(pe)
+        ? 'you'
+        : pe.action === 'rerun' || pe.action === 'pr_stage'
+          ? 'agent'
+          : 'you';
 
 /** The box's entry left the list while the person wrote (or while the note was sent): the text stays. @param {Ctx} c */
 export function lostNote(c) {
@@ -412,7 +420,13 @@ function wayText(c, e, m) {
 function itemCard(c, of, kind, state, body, button = '') {
   const it = itemOf(c.status, of.project, of.item);
   const title = titleOf(it);
-  return html`<div class="card pend mb8" ${raw(kind === 'sent' ? 'data-sent' : 'data-cut')}="${of.id}" data-key="${kind}-${of.id}" tabindex="-1">
+  return html`<div
+    class="card pend mb8"
+    ${raw(kind === 'sent' ? 'data-sent' : 'data-cut')}="${of.id}"
+    data-key="${kind}-${of.id}"
+    data-anchor="${kind + ' ' + of.id}"
+    tabindex="-1"
+  >
     <div><b class="mono">${nameOf(c, of)}</b>${title ? html` - <b>${title}</b>` : ''}</div>
     <p class="mt4 mb0" data-state>${state}</p>
     ${body}
@@ -472,7 +486,7 @@ export function missedSection(c) {
     .map((e) => {
       const m = /** @type {Message} */ (messageOf(e));
       const key = missedKey(queueOf(c), e);
-      return html`<div class="card pend mb8" data-missed="${e.project + '/' + e.item}">
+      return html`<div class="card pend mb8" data-missed="${e.project + '/' + e.item}" data-anchor="${'missed ' + e.project + '/' + e.item}">
         <div><b class="mono">${nameOf(c, { project: e.project, item: e.item })}</b> - <b>${titleOf(itemOf(c.status, e.project, e.item))}</b></div>
         <p class="mt4 mb0">${i.t('note.missed')}</p>
         ${saidBy(c, m, 'change')}

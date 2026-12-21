@@ -32,6 +32,7 @@ import { arr, obj, quietWait } from './contract.js';
  *   liveHints?: Set<string>,
  *   view?: string, filter?: import('./filters.js').Filter, fOpen?: string | null, boardBy?: string,
  *   more?: Record<string, number>,
+ *   prSeen?: Map<string, { number: number, url: string | null }>,
  *   info: any,
  * }} Ctx
  */

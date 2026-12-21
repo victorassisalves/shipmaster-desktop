@@ -47,6 +47,7 @@ export function render(c) {
           data-act="detail"
           data-v="${k}"
           data-key="${'card ' + k}"
+          data-anchor="${'card ' + k}"
           tabindex="0"
           role="button"
           aria-haspopup="dialog"

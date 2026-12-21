@@ -445,6 +445,85 @@ export const unreadRefused = (pe) => {
   return changeUnread(pe) && !!change && lines.some((l) => l.includes(change)) && !/ run was interrupted$/.test(lines[0] || '');
 };
 
+// Stops of the PR stage told only by the refusal's text, in the exact form of pr.rs (shipmaster
+// 0.51.0), like the fix cap: any other wording stays as before. Only on a `pr_stage` entry not yet
+// merged: after the merge the entry turns into `close`, a delivery, and keeps the refusal.
+
+/** Line `n` of an entry's refusal, or ''. @param {Answerable} pe @param {number} n */
+const refusalLine = (pe, n) => {
+  const l = arr(/** @type {unknown[] | null} */ (pe.refusal))[n];
+  return typeof l === 'string' ? l : '';
+};
+/** A PR stage that a person may still merge. @param {Answerable} pe */
+const prStop = (pe) => !!pe && pe.action === 'pr_stage' && !pe.merged;
+/** What a refusal's first line says after `<program> refused: `. @param {Answerable} pe */
+const refusedWhat = (pe) => {
+  const l = refusalLine(pe, 0);
+  const k = l.indexOf(' refused: ');
+  return k > 0 && !/\s/.test(l.slice(0, k)) ? l.slice(k + 10) : null;
+};
+/** The refusal's `Next:` line, without the label. @param {Answerable} pe */
+export const refusalNext = (pe) => {
+  const l = arr(/** @type {unknown[] | null} */ (pe.refusal)).find((x) => typeof x === 'string' && x.startsWith('Next: '));
+  return typeof l === 'string' ? l.slice(6) : null;
+};
+/** A URL the screen shows as a PR's: https only, no spaces. @param {unknown} u */
+export const safeUrl = (u) => (typeof u === 'string' && /^https:\/\/\S+$/.test(u) ? u : null);
+/** The PR stage stopped at the fix cap (orq item 150's sign). @param {Answerable} pe */
+export const capRefused = (pe) => /reached its (CI|review) round cap/.test(refusalHead(pe));
+
+/**
+ * orq item 147, `same_pr`: the PR was closed after the run read it, and `shipcraft pr` opened
+ * another one with the change. A retry waits for the merge of the new one, pushing nothing.
+ * @param {Answerable} pe @returns {{ to: number, from: number, url: string | null } | null}
+ */
+export function secondPr(pe) {
+  const w = prStop(pe) && refusedWhat(pe);
+  const m = w ? /^shipcraft pr opened PR #(\d+) for the change, not PR #(\d+)$/.exec(w) : null;
+  if (!m || arr(/** @type {unknown[] | null} */ (pe.refusal)).length !== 3) return null;
+  if (!refusalLine(pe, 1).startsWith('Why: PR #' + m[2] + ' was no longer open when shipcraft pr ran; the change is commit ')) return null;
+  const u = new RegExp('^Next: check PR #' + m[1] + ' on (\\S+): merge it yourself if you want the change, or close it; ').exec(refusalLine(pe, 2));
+  return u ? { to: Number(m[1]), from: Number(m[2]), url: safeUrl(u[1]) } : null;
+}
+
+/**
+ * The PR the run waited on was closed without a merge (`again`: a retry found it still closed, and
+ * the entry lost its `pr`). @param {Answerable} pe @returns {{ n: number, url: string | null, again: boolean } | null}
+ */
+export function prClosed(pe) {
+  const w = prStop(pe) && refusedWhat(pe);
+  if (!w) return null;
+  let m = /^PR #(\d+) was closed without a merge$/.exec(w);
+  if (m) {
+    const u = new RegExp('^Next: reopen it at (\\S+) and merge it yourself with shipcraft merge ' + m[1] + ', ').exec(refusalLine(pe, 2));
+    return { n: Number(m[1]), url: u ? safeUrl(u[1]) : null, again: false };
+  }
+  m = /^PR #(\d+) for \S+ is closed, not open$/.exec(w);
+  return m ? { n: Number(m[1]), url: null, again: true } : null;
+}
+
+/**
+ * The PR got a commit the run did not judge while it waited (`again`: a retry found it still there).
+ * @param {Answerable} pe @returns {{ n: number, x: string, again: boolean } | null}
+ */
+export function prNewHead(pe) {
+  const w = prStop(pe) && refusedWhat(pe);
+  if (!w) return null;
+  let m = /^PR #(\d+) has a new head ([0-9a-f]{40}) while \S+ waited$/.exec(w);
+  if (m) return { n: Number(m[1]), x: m[2], again: false };
+  m = /^PR #(\d+) head ([0-9a-f]{40}) is not HEAD [0-9a-f]{40} of \S+$/.exec(w);
+  return m ? { n: Number(m[1]), x: m[2], again: true } : null;
+}
+
+/**
+ * Where the step is the refusal's `Next:` and the entry's `next` is the general text of `ok_end`:
+ * the fix cap, the second PR and the new commit, before the merge. Not the closed PR: its two Next
+ * lines do not apply ("does not resume", and `shipcraft pr`, which opens another PR on a closed one),
+ * and the general `next` is what holds once the PR is reopened.
+ * @param {Answerable} pe
+ */
+export const ownNext = (pe) => (prStop(pe) && (capRefused(pe) || secondPr(pe) || prNewHead(pe)) ? refusalNext(pe) : null);
+
 /** Whether a person can judge the reported test here (orq item 146): both verdicts, or none. @param {Answerable | null | undefined} pe */
 export const takesVerdict = (pe) => !!pe && !pe.merged && !changeLost(pe) && VERDICTS.every((v) => acceptsMessage(pe, v));
 

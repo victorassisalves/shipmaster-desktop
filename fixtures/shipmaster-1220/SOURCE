@@ -1,0 +1,12 @@
+made with the installed shipmaster 0.51.0 (orq main 465bb6c2, tag shipmaster-v0.51.0), 2026-12-20
+how: a throwaway queue in a mktemp folder, run by `shipmaster queue`, with real git and fake gh,
+  shipcraft and codex (mechanical lane, GREEN only, as in change_request.rs); each folder is one
+  moment, `status` and `pending`, both `--json`:
+  closed / closed-again / closed-reopened: gh says the waited PR #16 is CLOSED (no merge commit);
+    then a retry while it is still closed (same id, `pr` null); then gh says OPEN again and a retry
+    goes back to the merge wait.
+  new-head / new-head-again: gh gives PR #20 a head the run did not judge; then a retry with it there.
+  second-pr: a change asked on PR #17; after the change's push gh reads PR #18 (item 147, same_pr).
+  ci-cap: shipcraft/ci fails, `--ci-cap=1` in the queue's run flags: one fix round, then the cap.
+changed: the temp folder reads <root>, the program <shipmaster>, the JSON is indented
+not here: the cap after a merge outside (`close`, or `merged` filled): the tests build it from ci-cap

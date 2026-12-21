@@ -54,6 +54,8 @@ button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
 #center{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
 #top{flex:none;display:flex;align-items:center;gap:10px;padding:10px 20px;background:var(--bar);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-bottom:.5px solid var(--line);min-height:52px}
 #view{flex:1;min-width:0;overflow:auto;padding:26px 32px 72px;outline:none}
+/* 2026-12-20: the scroll anchor is the app's own (anchor.js); the browser's would add to it. */
+#view,.drawer{overflow-anchor:none}
 #view>*{max-width:1480px}
 
 .brand{font-weight:600;padding:4px 10px 12px;font-size:13px;display:flex;gap:9px;align-items:center}

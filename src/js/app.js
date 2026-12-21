@@ -5,8 +5,9 @@
 // changes nothing touches no DOM; one that changes a part replaces only that part. main.js
 // builds the app over the real window; tests build it over their own.
 import { html, raw, str } from './html.js';
-import { arr, obj, offeredAnswers, CODES, docProblem } from './contract.js';
+import { arr, obj, offeredAnswers, safeUrl, CODES, docProblem } from './contract.js';
 import { patch, forget } from './patch.js';
+import { anchorKeep, POINTER } from './anchor.js';
 import { LOCALES, makeI18n, pickLocale } from './i18n.js';
 import { createScheduler } from './scheduler.js';
 import { FILTER_VIEWS, emptyFilter } from './filters.js';
@@ -219,7 +220,7 @@ export function createApp(env) {
       if (out && (out.kind === 'not_found' || out.kind === 'spawn_failed')) await refreshInfo();
       return out;
     },
-    onChange: () => render(),
+    onChange: () => later(),
     onBadDoc: (sub, path, problem) => log('warn', 'orq ' + sub + ' ' + path + ' answered ok, but the app refuses the document: ' + problem),
     pollMs: env.pollMs,
     reportMs: env.reportMs,
@@ -577,7 +578,25 @@ export function createApp(env) {
       fOpen: UI.fOpen,
       boardBy: UI.boardBy,
       more: UI.more,
+      prSeen: prSeen(),
     };
+  }
+
+  // The last PR each item showed in a pending read of this queue (2026-12-20): a refusal that
+  // took the `pr` off the entry still names it. Kept while the app is open, per queue file.
+  /** @type {{ queue: string, doc: unknown, seen: Map<string, { number: number, url: string | null }> }} */
+  const seenPrs = { queue: '', doc: null, seen: new Map() };
+  function prSeen() {
+    const { queue, pending } = sched.state;
+    if (seenPrs.queue !== queue) Object.assign(seenPrs, { queue, doc: null, seen: new Map() });
+    if (pending && seenPrs.doc !== pending) {
+      seenPrs.doc = pending;
+      for (const e of arr(obj(pending).entries).map(obj)) {
+        const pr = obj(e.pr);
+        if (e.item != null && Number.isInteger(pr.number)) seenPrs.seen.set(e.project + '/' + e.item, { number: pr.number, url: safeUrl(pr.url) });
+      }
+    }
+    return seenPrs.seen;
   }
 
   function renderNav() {
@@ -797,6 +816,51 @@ export function createApp(env) {
   /** A composition (a dead key, an input method) is under way in the note: a redraw would break it. */
   let composing = false;
 
+  // 2026-12-20: between pressing and releasing the mouse button on the view, nothing moves; the
+  // redraw a read asked for in between comes right after the click.
+  const press = { on: false, owed: false };
+  /** A redraw that no click asked for (a read, a poll): held while a button is pressed. */
+  function later() {
+    if (press.on) press.owed = true;
+    else render();
+  }
+  function pressEnd() {
+    if (!press.on) return;
+    // The click comes right after pointerup, in the same task: release after it.
+    setTimeout(() => {
+      press.on = false;
+      if (press.owed) {
+        press.owed = false;
+        render();
+      }
+    }, 0);
+  }
+  document.addEventListener(
+    'pointermove',
+    (ev) => {
+      Object.assign(POINTER, { x: ev.clientX, y: ev.clientY, in: true });
+      if (press.on && ev.buttons === 0) pressEnd();
+    },
+    { passive: true, capture: true },
+  );
+  document.addEventListener(
+    'pointerdown',
+    (ev) => {
+      Object.assign(POINTER, { x: ev.clientX, y: ev.clientY, in: true });
+      const t = /** @type {HTMLElement | null} */ (ev.target);
+      if (ev.button === 0 && t && t.closest && t.closest('#view')) press.on = true;
+    },
+    true,
+  );
+  document.documentElement.addEventListener('pointerleave', () => {
+    POINTER.in = false;
+    pressEnd();
+  });
+  for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, pressEnd, true);
+  window.addEventListener('blur', pressEnd);
+
+  /** The screen the last render drew: the card under the pointer is kept in place only on the same screen. */
+  let drawn = '';
   function render() {
     if (composing) return;
     try {
@@ -806,11 +870,18 @@ export function createApp(env) {
       renderNav();
       renderTop();
       renderFbar();
-      patch($('view'), viewMarkup());
-      const box = /** @type {HTMLTextAreaElement | null} */ (document.getElementById('notetext'));
-      if (box && UI.notes.open && box.value !== UI.notes.open.text) box.value = UI.notes.open.text;
-      followEnd();
-      if (closed && (inDialog || document.activeElement === document.body)) focusAfterAnswer(closed);
+      const same = drawn === UI.view;
+      drawn = UI.view;
+      const draw = () => {
+        // patch() keeps the scroll of the view and of the boards (sideways) before the anchor measures.
+        patch($('view'), viewMarkup());
+        const box = /** @type {HTMLTextAreaElement | null} */ (document.getElementById('notetext'));
+        if (box && UI.notes.open && box.value !== UI.notes.open.text) box.value = UI.notes.open.text;
+        followEnd();
+        if (closed && (inDialog || document.activeElement === document.body)) focusAfterAnswer(closed);
+      };
+      if (same) anchorKeep([() => $('view'), () => document.querySelector('#view .drawer')], draw);
+      else draw();
     } catch (e) {
       log('error', 'render: ' + errText(e));
       forget($('view'));
@@ -947,7 +1018,7 @@ export function createApp(env) {
         setHint(w.key, hasRunning(w.doc));
       }
       markSeen(w);
-      render();
+      later();
       say(liveSay(i, w, displayIdOf(itemOf(sched.state.status, w.project, w.item)) || w.project + ' ' + w.item));
     }
     if (UI.watch === w && w.phase !== 'unsupported' && watchPollMs > 0) {
@@ -1009,7 +1080,7 @@ export function createApp(env) {
       setHint(key, hasRunning(out.doc));
       changed = changed || was !== UI.liveHints.has(key);
     }
-    if (changed) render();
+    if (changed) later();
   }
   /** The polite live region: written only when what it says changes (never each event). */
   let said = '';
