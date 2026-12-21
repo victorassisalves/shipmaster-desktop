@@ -27,6 +27,10 @@ pub struct AppState {
     /// reads an item's events files (no git), and the open panel asks every 1.5 s: sharing the
     /// one slot would keep `orq status` waiting for its next refresh.
     watch_busy: AtomicBool,
+    /// `shipmaster item check`'s own slot (shipmaster items 103 and 104): one at a time, apart
+    /// from `busy` and `watch_busy`. The board asks one per complete card after each status, and
+    /// the open panel one for its item: sharing the read slot would keep the status waiting.
+    check_busy: AtomicBool,
     /// The last good `orq pending`: its queue (normalized) and document. An answer must name
     /// that queue, an id of its entries and a choice that entry's `answers` lists. Cleared by a
     /// successful answer, so the next one waits for a fresh read.
@@ -366,6 +370,56 @@ pub fn watch(
         &argv,
         &ctx.child_path,
         Sub::Watch.deadline(),
+    )
+}
+
+/// What `shipmaster item check <project> <id> --json` says of one item (shipmaster items 103
+/// and 104), a read. The project must be a path the last good status named (as `report`); the
+/// arguments are checked as [`orq::build_item_check_argv`] says. It takes its own slot
+/// ([`AppState`]'s `check_busy`) and leaves the notices and the answer's snapshot alone. A
+/// shipmaster without `item check` (0.51.0 and before) answers with its usage line, exit 2: a
+/// `usage` outcome the front reads as "not there yet".
+pub fn item_check(
+    state: &AppState,
+    ctx: &Ctx,
+    project: &str,
+    item: &str,
+    runner: Runner,
+) -> Outcome {
+    let launcher = match ctx.launcher() {
+        Ok(l) => l,
+        Err(detail) => return Outcome::NotFound { detail },
+    };
+    let path = match orq::checked_path(project, ctx.home.as_deref(), launcher.wants_unix_paths()) {
+        Ok(p) => p,
+        Err(detail) => return Outcome::InvalidRequest { detail },
+    };
+    let argv = match orq::build_item_check_argv(&path, item) {
+        Ok(a) => a,
+        Err(detail) => return Outcome::InvalidRequest { detail },
+    };
+    let known = state
+        .known_projects
+        .lock()
+        .map(|k| normalize(&path).is_some_and(|p| k.contains(&p)))
+        .unwrap_or(false);
+    if !known {
+        return Outcome::InvalidRequest {
+            detail: format!(
+                "{} is not a project of the last shipmaster status; item check runs only on the queue's projects",
+                path.display()
+            ),
+        };
+    }
+    let Some(_slot) = Slot::take(&state.check_busy) else {
+        return Outcome::Busy;
+    };
+    runner(
+        &launcher,
+        Sub::ItemCheck,
+        &argv,
+        &ctx.child_path,
+        Sub::ItemCheck.deadline(),
     )
 }
 
@@ -1769,11 +1823,12 @@ mod tests {
         assert_eq!(check_ack(&ans, &file, &id, &choice), Ok(()));
     }
 
-    /// A good `orq status` naming the projects `names`, read through the page's path.
+    /// A good `orq status` naming the projects `names`, at `abs("/fixture/<name>")`, read through
+    /// the page's path.
     fn read_status(state: &AppState, c: &Ctx, queue: &str, names: &[&str]) {
         let projects: Vec<Value> = names
             .iter()
-            .map(|n| json!({"name": n, "path": format!("/fixture/{n}")}))
+            .map(|n| json!({"name": n, "path": abs(&format!("/fixture/{n}"))}))
             .collect();
         let doc =
             json!({"schema": "orq-status", "version": 1, "entries": [], "projects": projects});
@@ -1867,6 +1922,76 @@ mod tests {
             Outcome::Busy
         ));
         read_status(&state, &c, &q, &["orq"]);
+    }
+
+    #[test]
+    fn item_check_runs_only_on_a_project_path_of_the_last_status_with_checked_arguments() {
+        let (state, c) = (AppState::default(), ctx());
+        let q = abs("/fixture/queues/q.toml");
+        let calls: RefCell<Vec<(Sub, Vec<String>, Duration)>> = RefCell::new(vec![]);
+        let runner = |_: &Launcher, sub: Sub, argv: &[String], _: &OsStr, d: Duration| {
+            calls.borrow_mut().push((sub, argv.to_vec(), d));
+            Outcome::Ok {
+                doc: json!({"schema": "shipmaster-item-check", "version": 1}),
+                ms: 1,
+            }
+        };
+        let loja = abs("/fixture/loja");
+        // No status read yet: the project is unknown, shipmaster is not run.
+        let o = item_check(&state, &c, &loja, "201", &runner);
+        assert!(matches!(o, Outcome::InvalidRequest { .. }), "{o:?}");
+        read_status(&state, &c, &q, &["loja"]);
+        // A name is not a path, and a path the status did not name is refused.
+        for project in ["loja".to_string(), abs("/fixture/other"), String::new()] {
+            let o = item_check(&state, &c, &project, "201", &runner);
+            assert!(
+                matches!(o, Outcome::InvalidRequest { .. }),
+                "{project}: {o:?}"
+            );
+        }
+        for item in ["../201", "Item", "_x", "", "-x", "2 1"] {
+            let o = item_check(&state, &c, &loja, item, &runner);
+            assert!(matches!(o, Outcome::InvalidRequest { .. }), "{item}: {o:?}");
+        }
+        assert!(
+            calls.borrow().is_empty(),
+            "shipmaster ran for a refused check"
+        );
+        let o = item_check(&state, &c, &loja, "201", &runner);
+        assert!(matches!(o, Outcome::Ok { .. }), "{o:?}");
+        let (sub, argv, d) = calls.borrow()[0].clone();
+        assert_eq!(sub, Sub::ItemCheck);
+        assert_eq!(argv, ["item", "check", loja.as_str(), "201", "--json"]);
+        assert_eq!(d, Sub::ItemCheck.deadline());
+    }
+
+    #[test]
+    fn item_check_has_its_own_slot_and_never_holds_up_a_status_read_or_a_watch() {
+        let (state, c) = (AppState::default(), ctx());
+        let q = abs("/fixture/queues/q.toml");
+        let loja = abs("/fixture/loja");
+        read_status(&state, &c, &q, &["loja"]);
+        let ok = |_: &Launcher, _: Sub, _: &[String], _: &OsStr, _: Duration| Outcome::Ok {
+            doc: json!({}),
+            ms: 1,
+        };
+        let read = Slot::take(&state.busy).unwrap();
+        let w = Slot::take(&state.watch_busy).unwrap();
+        assert!(matches!(
+            item_check(&state, &c, &loja, "201", &ok),
+            Outcome::Ok { .. }
+        ));
+        drop((read, w));
+        let _check = Slot::take(&state.check_busy).unwrap();
+        assert!(matches!(
+            item_check(&state, &c, &loja, "201", &ok),
+            Outcome::Busy
+        ));
+        read_status(&state, &c, &q, &["loja"]);
+        assert!(matches!(
+            watch(&state, &c, &q, "loja", "201", "0", 1, &ok),
+            Outcome::Ok { .. }
+        ));
     }
 
     #[test]

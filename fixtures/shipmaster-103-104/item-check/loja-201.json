@@ -1,0 +1,229 @@
+{
+  "blocked_by": [],
+  "can_mark_ready": true,
+  "file": "docs/items/item-201-w.md",
+  "item": "201",
+  "item_file_error": null,
+  "lane": "behavior",
+  "main": {
+    "base": "main",
+    "error": null,
+    "file": "same"
+  },
+  "notes": [],
+  "project": "<root>/loja",
+  "ready": {
+    "complete": true,
+    "gaps": [],
+    "owners": [],
+    "text": ""
+  },
+  "record": {
+    "adversarial": "a317792",
+    "anchor": "1dfc92406b4e",
+    "anchor_behind": 0,
+    "anchor_on_main": true,
+    "case_limit": 24,
+    "cases": 12,
+    "line_limit": 1000,
+    "overrun_percent": 136,
+    "product_lines": 400,
+    "result": "passed",
+    "weighted_hundredths": 54400
+  },
+  "requirements": [
+    {
+      "applies": true,
+      "code": "unread",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "title_missing",
+      "field": "title",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "title_too_long",
+      "field": "title",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "title_is_id",
+      "field": "title",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "lane",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "area",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "section",
+      "field": "problem",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "problem",
+      "field": "problem",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "signal",
+      "field": "success_signal",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "process",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "criteria",
+      "field": "criteria",
+      "gap": null,
+      "met": true,
+      "owner": "pm"
+    },
+    {
+      "applies": true,
+      "code": "criteria_numbering",
+      "field": "criteria",
+      "gap": null,
+      "met": true,
+      "owner": "pm"
+    },
+    {
+      "applies": true,
+      "code": "choices",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "frozen_interface",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "placeholders",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_anchor",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_result",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_lines",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "lines_over",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_cases",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "cases_over",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "adversarial",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    }
+  ],
+  "schema": "shipmaster-item-check",
+  "source": {
+    "label": "Board",
+    "url": "https://example.invalid/b/1"
+  },
+  "state": "ready",
+  "text": "shipmaster item check: item 201 has every part of the ready card in docs/items/item-201-w.md, and it can be marked ready",
+  "title": "A person reads the card",
+  "version": 1
+}

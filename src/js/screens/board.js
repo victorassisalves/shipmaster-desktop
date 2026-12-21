@@ -23,6 +23,7 @@ import {
   closureText,
 } from '../ui.js';
 import { detailKey, detailPanel } from './detail.js';
+import { readyMark, mainMark } from './ready.js';
 import { passes, doneOf, doneShown, baseOf } from '../filters.js';
 import { paged } from './paged.js';
 import { scopeOf, activeIn, countOf, emptyState } from './fbar.js';
@@ -85,7 +86,7 @@ function card(c, e) {
         : html`<div class="t"><span class="mono">${e.project} ${e.item}</span></div>
             ${titleOf(it) ? html`<div class="ttl" title="${titleOf(it)}" data-title>${titleOf(it)}</div>` : ''}`
     }
-    <div class="m">${cardBadge(i, e, it.last_row, it.step)}${liveHint(c, e)}</div>
+    <div class="m">${cardBadge(i, e, it.last_row, it.step)}${readyMark(c, e, it)}${mainMark(c, e, it)}${liveHint(c, e)}</div>
     ${phaseMeta(i, e, it.last_row, it.step)} ${pipeTrack(i, pipe)} ${reasonLine}${closed ? html`<div class="small muted mt4" data-closure>${closed}</div>` : ''}
   </div>`;
 }

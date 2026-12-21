@@ -5,7 +5,7 @@
 // the sidebar's project and with each other by AND; within a menu, one value is enough (OR).
 // On Precisa de você only the search applies. The state lives in memory: it survives switching
 // screens, never the app. No DOM here; the bar is screens/fbar.js, and app.js holds the state.
-import { arr, obj } from './contract.js';
+import { arr, obj, readyKnown } from './contract.js';
 import { needsYou } from './notes.js';
 import { inScope, itemOf, titleOf, displayIdOf } from './ui.js';
 
@@ -15,8 +15,8 @@ export const FILTER_VIEWS = ['board', 'roadmap', 'inbox'];
 export const NO_REASON = '_none';
 
 /**
- * @typedef {{ q: string, me: boolean, areas: string[], reasons: string[], cardOpen: boolean }} Filter
- * @typedef {'q' | 'me' | 'areas' | 'reasons' | 'cardOpen'} FilterKey
+ * @typedef {{ q: string, me: boolean, areas: string[], reasons: string[], cardOpen: boolean, readyOpen: boolean }} Filter
+ * @typedef {'q' | 'me' | 'areas' | 'reasons' | 'cardOpen' | 'readyOpen'} FilterKey
  * @typedef {Partial<import('./docs.js').StatusEntry>} Entry
  * What matching needs: the filter, the status document (titles, areas, cards), and the items
  * orq pending lists for the person (project/item, not held).
@@ -24,7 +24,7 @@ export const NO_REASON = '_none';
  */
 
 /** @returns {Filter} */
-export const emptyFilter = () => ({ q: '', me: false, areas: [], reasons: [], cardOpen: false });
+export const emptyFilter = () => ({ q: '', me: false, areas: [], reasons: [], cardOpen: false, readyOpen: false });
 
 /** Lower case, without accents: "Ação" and "acao" match. */
 export const norm = (/** @type {unknown} */ s) =>
@@ -66,6 +66,10 @@ export const areasOf = (/** @type {any} */ status, /** @type {Entry} */ e) => {
 export const reasonOf = (/** @type {Entry} */ e) => (typeof e.reason === 'string' && e.reason ? e.reason : NO_REASON);
 /** A card orq reads as incomplete (`complete` false). */
 export const cardOpenOf = (/** @type {any} */ status, /** @type {Entry} */ e) => obj(itemOf(status, e.project, e.item).card).complete === false;
+/** A card the status reads as not ready for its RED (`ready.complete` false, shipmaster item 103). */
+export const readyOpenOf = (/** @type {any} */ status, /** @type {Entry} */ e) => obj(itemOf(status, e.project, e.item).ready).complete === false;
+/** "Não pronto" counts only when the status has item 103's `ready` (none before it: the filter does nothing). @param {Filter} f @param {any} status */
+export const readyOn = (f, status) => !!f.readyOpen && readyKnown(status);
 /** The items orq pending lists for the person: held ones left out, and a merge with a change on its way. */
 export const meSet = (/** @type {any} */ pending, /** @type {any} */ status = null) =>
   new Set(
@@ -88,14 +92,15 @@ export function passes(s, e, skip = '') {
   if (skip !== 'areas' && f.areas.length && !areasOf(s.status, e).some((a) => a === '*' || f.areas.includes(a))) return false;
   if (skip !== 'reasons' && f.reasons.length && !f.reasons.includes(reasonOf(e))) return false;
   if (skip !== 'cardOpen' && f.cardOpen && !cardOpenOf(s.status, e)) return false;
+  if (skip !== 'readyOpen' && readyOn(f, s.status) && !readyOpenOf(s.status, e)) return false;
   return true;
 }
 /** On Precisa de você only the search applies. @param {Filter} f @param {any} status @param {Partial<import('./docs.js').PendingEntry>} pe */
 export const pendingPasses = (f, status, pe) => !f.q.trim() || matches(pendingHay(status, pe), words(f.q));
 
 /** Whether a filter narrows this screen (on Precisa de você, only the search counts). */
-export const isActive = (/** @type {Filter} */ f, /** @type {string} */ view) =>
-  !!f.q.trim() || (view !== 'inbox' && (f.me || f.areas.length > 0 || f.reasons.length > 0 || f.cardOpen));
+export const isActive = (/** @type {Filter} */ f, /** @type {string} */ view, /** @type {any} */ status = null) =>
+  !!f.q.trim() || (view !== 'inbox' && (f.me || f.areas.length > 0 || f.reasons.length > 0 || f.cardOpen || readyOn(f, status)));
 
 /** The unfinished entries the screen filters and its menus count: Quadro, Now only; Roadmap, every list. */
 export const baseOf = (/** @type {any} */ status, /** @type {string} */ scope, /** @type {string} */ view) =>
@@ -116,7 +121,8 @@ export const doneOf = (/** @type {any} */ status, /** @type {string} */ scope) =
       .sort((a, b) => String(a.project).localeCompare(String(b.project)) || String(b.item).localeCompare(String(a.item), 'en', { numeric: true }))
   );
 /** Of those, what the bar leaves: only the search applies to them, and any other filter hides them all. @param {Scope} s @param {Entry[]} l */
-export const doneShown = (s, l) => (s.f.me || s.f.areas.length || s.f.reasons.length || s.f.cardOpen ? [] : l.filter((e) => passes(s, e)));
+export const doneShown = (s, l) =>
+  s.f.me || s.f.areas.length || s.f.reasons.length || s.f.cardOpen || readyOn(s.f, s.status) ? [] : l.filter((e) => passes(s, e));
 
 /**
  * A menu's options with their counts, each counted without the menu's own filter; a chosen

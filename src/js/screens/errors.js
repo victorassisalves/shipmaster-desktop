@@ -81,6 +81,9 @@ const REFUSAL_ARGS = {
   command_deadline: [],
   watch_project_unknown: ['project', 'file'],
   events_unreadable: ['project', 'item'],
+  project_not_found: ['path'],
+  item_file_missing: ['path', 'item'],
+  item_file_ambiguous: ['path', 'item', 'files'],
   usage: [],
   // The generic code: its title is the generic one (refusalTitle).
   refused: [],

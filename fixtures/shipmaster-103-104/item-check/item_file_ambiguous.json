@@ -1,0 +1,21 @@
+{
+  "args": {
+    "files": "docs/items/item-210-a.md, docs/items/item-210-b.md",
+    "item": "210",
+    "path": "<root>/loja"
+  },
+  "by": "shipmaster",
+  "code": "item_file_ambiguous",
+  "command": "item check",
+  "lines": [
+    "shipmaster refused: item 210 has more than one item file in <root>/loja: docs/items/item-210-a.md, docs/items/item-210-b.md",
+    "Why: an id must name one file in docs/items",
+    "Next: keep one file docs/items/item-210-*.md and rename or remove the others"
+  ],
+  "next": "keep one file docs/items/item-210-*.md and rename or remove the others",
+  "schema": "shipmaster-error",
+  "text": "shipmaster refused: item 210 has more than one item file in <root>/loja: docs/items/item-210-a.md, docs/items/item-210-b.md\nWhy: an id must name one file in docs/items\nNext: keep one file docs/items/item-210-*.md and rename or remove the others",
+  "version": 1,
+  "what": "item 210 has more than one item file in <root>/loja: docs/items/item-210-a.md, docs/items/item-210-b.md",
+  "why": "an id must name one file in docs/items"
+}

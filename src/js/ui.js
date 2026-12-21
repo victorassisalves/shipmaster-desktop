@@ -5,6 +5,12 @@ import { arr, obj, quietWait } from './contract.js';
 
 /** @typedef {import('./i18n.js').I18n} I18n */
 /**
+ * The last `shipmaster item check` of one item (shipmaster items 103 and 104), by panel key:
+ * `doc` when it read, else the outcome's kind (`refused` keeps the whole outcome), when, and
+ * the status document it was read for (a new status reads it again).
+ * @typedef {{ doc: Record<string, any> | null, kind: string, outcome: unknown, at: number, of?: unknown }} ItemCheckRead
+ */
+/**
  * The app's one write, as the Inbox shows it: the queue answers go to, the answer being
  * confirmed or sent (`ask`), and the last one that did not go through (`last`).
  * `locked`: an answer may have reached orq, and no good pending read came since: buttons off.
@@ -33,6 +39,8 @@ import { arr, obj, quietWait } from './contract.js';
  *   view?: string, filter?: import('./filters.js').Filter, fOpen?: string | null, boardBy?: string,
  *   more?: Record<string, number>,
  *   prSeen?: Map<string, { number: number, url: string | null }>,
+ *   checks?: Map<string, ItemCheckRead>,
+ *   noCheck?: boolean,
  *   info: any,
  * }} Ctx
  */
@@ -262,6 +270,13 @@ export function latestStart(/** @type {Partial<import('./docs.js').ReportItem> |
 /** The gaps of an item card, labeled and joined for the language. */
 export const gapList = (/** @type {I18n} */ i, /** @type {unknown} */ gaps) =>
   i.list((Array.isArray(gaps) ? gaps : []).map((/** @type {unknown} */ g) => i.label('gap', g)));
+
+/** A ready part's label (shipmaster item 103); a code the app does not know shows by its gap's text. */
+export const readyLabel = (/** @type {I18n} */ i, /** @type {unknown} */ code, /** @type {unknown} */ gap = null) =>
+  typeof code === 'string' && i.has('ready_gap.' + code) ? i.label('ready_gap', code) : typeof gap === 'string' && gap ? gap : String(code);
+/** The parts a card still needs before its RED, labeled and joined for the language. */
+export const readyGapList = (/** @type {I18n} */ i, /** @type {unknown} */ gaps) =>
+  i.list((Array.isArray(gaps) ? gaps : []).map((/** @type {unknown} */ g) => readyLabel(i, g)));
 
 /** A project's base: how far behind (with orq's detail as a tip), or its state. */
 export const baseBadge = (/** @type {I18n} */ i, /** @type {Partial<import('./docs.js').StatusProject>} */ p) =>

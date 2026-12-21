@@ -1,0 +1,17 @@
+Real output of shipmaster built from the orq repository's main at 8f5eb36 (items 103 and 104 in,
+after release 0.51.0; it still prints "shipmaster 0.51.0"), with real git, on a throwaway queue.
+Only reads ran: `shipmaster status <queue> --json` and `shipmaster item check <project> <id> --json`.
+The script is janela-real/fixtures-103-104.sh in the session notes; its temporary folder is
+replaced here by <root>.
+- status.json: projects loja (items 201 to 209), tronco (no main branch: 301) and solta (a folder
+  that is not a checkout, so status does not read it: 401, item 103 L8).
+- item-check/<project>-<id>.json: 201 ready; 202 ready with the note anchor_behind; 203 not on main;
+  204 differs from main; 205 anchor not on main; 206 a mechanical draft; 207 an unreadable file;
+  208 started (its branch); 209 finished (a merge in the journal); tronco-301 main unread;
+  solta-401 state unknown and main unread.
+- item-check/project_not_found.json, item_file_missing.json, item_file_ambiguous.json, usage.json:
+  the shipmaster-error documents of the refusals (exit 1) and of the usage (exit 2).
+- golden-item-check.json: the orq repository's golden crates/shipmaster-cli/tests/fixtures/json-v1/
+  shipmaster-item-check.json at 8f5eb36 (a draft with eleven gaps, no git).
+- item-check-usage-0.51.0.stderr.txt: what shipmaster 0.51.0 prints for `item check ... --json`
+  (no such command): its usage line on stderr, exit 2, stdout empty.

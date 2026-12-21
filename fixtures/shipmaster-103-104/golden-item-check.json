@@ -1,0 +1,258 @@
+{
+  "blocked_by": [
+    {
+      "code": "state_unknown",
+      "text": "shipmaster cannot tell whether item 902 has started: git is not installed or not on PATH"
+    },
+    {
+      "code": "not_ready",
+      "text": "the card has 11 gaps"
+    },
+    {
+      "code": "main_unread",
+      "text": "main cannot be read: git is not installed or not on PATH"
+    }
+  ],
+  "can_mark_ready": false,
+  "file": "docs/items/item-902-draft.md",
+  "item": "902",
+  "item_file_error": null,
+  "lane": "behavior",
+  "main": {
+    "base": "main",
+    "error": "git is not installed or not on PATH",
+    "file": null
+  },
+  "notes": [],
+  "project": "<root>/project with spaces",
+  "ready": {
+    "complete": false,
+    "gaps": [
+      "title_too_long",
+      "process",
+      "criteria_numbering",
+      "choices",
+      "placeholders",
+      "gate",
+      "gate_anchor",
+      "gate_result",
+      "gate_lines",
+      "gate_cases",
+      "adversarial"
+    ],
+    "owners": [
+      "owner",
+      "pm",
+      "prep"
+    ],
+    "text": "the title has 64 characters, over 60, no Process bullet with text under ## Discovery card, criterion numbers appear twice under ## Acceptance criteria: 2, no numbered line under ## Choices and no - choice <n>: bullet, 2 <fill:...> markers left\n<fill: what goes here>, no ## Pre-RED gate section, no single - Anchor: <commit> line under ## Pre-RED gate, no single - Result: passed line under ## Pre-RED gate, no single - Product lines: <n> line under ## Pre-RED gate, no single - Cases: <n> line under ## Pre-RED gate, no single - Adversarial check: <commit> line under ## Pre-RED gate"
+  },
+  "record": {
+    "adversarial": null,
+    "anchor": null,
+    "anchor_behind": null,
+    "anchor_on_main": null,
+    "case_limit": 24,
+    "cases": null,
+    "line_limit": 1000,
+    "overrun_percent": 136,
+    "product_lines": null,
+    "result": null,
+    "weighted_hundredths": null
+  },
+  "requirements": [
+    {
+      "applies": true,
+      "code": "unread",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "title_missing",
+      "field": "title",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "title_too_long",
+      "field": "title",
+      "gap": "the title has 64 characters, over 60",
+      "met": false,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "title_is_id",
+      "field": "title",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "lane",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "area",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "section",
+      "field": "problem",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "problem",
+      "field": "problem",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "signal",
+      "field": "success_signal",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "process",
+      "field": null,
+      "gap": "no Process bullet with text under ## Discovery card",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "criteria",
+      "field": "criteria",
+      "gap": null,
+      "met": true,
+      "owner": "pm"
+    },
+    {
+      "applies": true,
+      "code": "criteria_numbering",
+      "field": "criteria",
+      "gap": "criterion numbers appear twice under ## Acceptance criteria: 2",
+      "met": false,
+      "owner": "pm"
+    },
+    {
+      "applies": true,
+      "code": "choices",
+      "field": null,
+      "gap": "no numbered line under ## Choices and no - choice <n>: bullet",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "frozen_interface",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "placeholders",
+      "field": null,
+      "gap": "2 <fill:...> markers left\n<fill: what goes here>",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate",
+      "field": null,
+      "gap": "no ## Pre-RED gate section",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_anchor",
+      "field": null,
+      "gap": "no single - Anchor: <commit> line under ## Pre-RED gate",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_result",
+      "field": null,
+      "gap": "no single - Result: passed line under ## Pre-RED gate",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_lines",
+      "field": null,
+      "gap": "no single - Product lines: <n> line under ## Pre-RED gate",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "lines_over",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_cases",
+      "field": null,
+      "gap": "no single - Cases: <n> line under ## Pre-RED gate",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "cases_over",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "adversarial",
+      "field": null,
+      "gap": "no single - Adversarial check: <commit> line under ## Pre-RED gate",
+      "met": false,
+      "owner": "prep"
+    }
+  ],
+  "schema": "shipmaster-item-check",
+  "source": {
+    "label": null,
+    "url": "https://example.invalid/b/2"
+  },
+  "state": "missing",
+  "text": "shipmaster item check: item 902 is not ready: 11 gaps in docs/items/item-902-draft.md",
+  "title": "A person sees every part of the card that is still missing today",
+  "version": 1
+}

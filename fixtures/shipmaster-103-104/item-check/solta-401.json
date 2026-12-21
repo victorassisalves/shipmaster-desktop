@@ -1,0 +1,238 @@
+{
+  "blocked_by": [
+    {
+      "code": "state_unknown",
+      "text": "shipmaster cannot tell whether item 401 has started: git rev-parse failed: <root>/solta is not the top folder of a git checkout: fatal: not a git repository (or any of the parent directories): .git"
+    },
+    {
+      "code": "main_unread",
+      "text": "main cannot be read: git ls-tree failed: exit 128: fatal: not a git repository (or any of the parent directories): .git"
+    }
+  ],
+  "can_mark_ready": false,
+  "file": "docs/items/item-401-w.md",
+  "item": "401",
+  "item_file_error": null,
+  "lane": "behavior",
+  "main": {
+    "base": "main",
+    "error": "git ls-tree failed: exit 128: fatal: not a git repository (or any of the parent directories): .git",
+    "file": null
+  },
+  "notes": [],
+  "project": "<root>/solta",
+  "ready": {
+    "complete": true,
+    "gaps": [],
+    "owners": [],
+    "text": ""
+  },
+  "record": {
+    "adversarial": "a317792",
+    "anchor": "deadbee",
+    "anchor_behind": null,
+    "anchor_on_main": null,
+    "case_limit": 24,
+    "cases": 12,
+    "line_limit": 1000,
+    "overrun_percent": 136,
+    "product_lines": 400,
+    "result": "passed",
+    "weighted_hundredths": 54400
+  },
+  "requirements": [
+    {
+      "applies": true,
+      "code": "unread",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "title_missing",
+      "field": "title",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "title_too_long",
+      "field": "title",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "title_is_id",
+      "field": "title",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "lane",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "area",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "section",
+      "field": "problem",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "problem",
+      "field": "problem",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "signal",
+      "field": "success_signal",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "process",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "criteria",
+      "field": "criteria",
+      "gap": null,
+      "met": true,
+      "owner": "pm"
+    },
+    {
+      "applies": true,
+      "code": "criteria_numbering",
+      "field": "criteria",
+      "gap": null,
+      "met": true,
+      "owner": "pm"
+    },
+    {
+      "applies": true,
+      "code": "choices",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "frozen_interface",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "placeholders",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_anchor",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_result",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_lines",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "lines_over",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_cases",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "cases_over",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "adversarial",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    }
+  ],
+  "schema": "shipmaster-item-check",
+  "source": {
+    "label": "Board",
+    "url": "https://example.invalid/s/1"
+  },
+  "state": "blocked",
+  "text": "shipmaster item check: item 401 has every part of the ready card in docs/items/item-401-w.md, but it cannot be marked ready",
+  "title": "A person reads the card",
+  "version": 1
+}

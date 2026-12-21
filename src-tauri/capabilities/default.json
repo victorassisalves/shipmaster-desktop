@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Main window: the read commands (orq_read; orq_watch, an item's live agent events), the one write (orq_answer: retry or hold on a pending entry, a retry with or without a note), the front log line, and notices_config (the notices' on/off and words; the notices themselves are sent from Rust, so the page gets no notification permission). No plugin command and no core permission (menu, tray, events, paths) is allowed.",
+  "description": "Main window: the read commands (orq_read; orq_watch, an item's live agent events; orq_item_check, what an item's card still needs and whether it can be marked ready), the one write (orq_answer: retry or hold on a pending entry, a retry with or without a note), the front log line, and notices_config (the notices' on/off and words; the notices themselves are sent from Rust, so the page gets no notification permission). No plugin command and no core permission (menu, tray, events, paths) is allowed.",
   "windows": [
     "main"
   ],
@@ -10,6 +10,7 @@
     "allow-orq-read",
     "allow-orq-answer",
     "allow-orq-watch",
+    "allow-orq-item-check",
     "allow-log-front",
     "allow-notices-config"
   ]

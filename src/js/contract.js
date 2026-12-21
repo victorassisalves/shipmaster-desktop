@@ -4,7 +4,7 @@
 // the code itself. Before a screen reads a document, `docProblem` checks the envelope and the
 // types of the fields the screens use: a wrong type is a bad document, never an empty screen.
 
-export const SCHEMAS = { status: 'orq-status', pending: 'orq-pending', report: 'orq-report', watch: 'orq-watch' };
+export const SCHEMAS = { status: 'orq-status', pending: 'orq-pending', report: 'orq-report', watch: 'orq-watch', 'item-check': 'shipmaster-item-check' };
 /** The two prefixes of the same v1 documents: orq item 124 renames orq-X to shipmaster-X, with no other change. */
 export const SCHEMA_PREFIXES = /** @type {const} */ (['orq-', 'shipmaster-']);
 /** Whether `schema` names the `kind` document, under either prefix. */
@@ -86,6 +86,12 @@ const CLOSURE = /** @type {const} */ ({ '?': true, at: 'str?', by: 'str?', evide
 // absent (up to 0.48.0) is "not known", never "not merged": no screen says so.
 const MERGED = /** @type {const} */ ({ '?': true, lock: 'str?', pr: 'num?' });
 const SLOT = /** @type {const} */ ({ index: 'num?', state: 'str?', pid: 'num?', session_dir: 'str?', detail: 'str?' });
+/** shipmaster item 103: `ready` of a status item and of the item check (`owners`: who fills the gaps). */
+const READY = /** @type {const} */ ({ '?': true, complete: 'bool?', gaps: ['?', 'str'], owners: ['?', 'str'], text: 'str?' });
+/** shipmaster item 103: an item's origin, `{url, label}`. */
+const SOURCE = /** @type {const} */ ({ '?': true, url: 'str?', label: 'str?' });
+/** shipmaster item 104: a block of `blocked_by` or a note of `notes`. */
+const MARK = /** @type {const} */ ({ code: 'str?', text: 'str?' });
 const STATUS_ITEM = /** @type {const} */ ({
   id: 'str',
   areas: 'str?',
@@ -101,6 +107,10 @@ const STATUS_ITEM = /** @type {const} */ ({
   step: 'str?',
   // orq item 119: "<key>-<id>", a label only (the identity stays project + id); may be absent.
   display_id: 'str?',
+  // shipmaster item 103 (after 0.51.0): what the card still needs before its RED, the same object
+  // as shipmaster item check's, and the card's origin; both absent before it.
+  ready: READY,
+  source: SOURCE,
 });
 const COUNTS = /** @type {const} */ ({ '?': true, ok: 'num?', refused: 'num?', failed: 'num?', wrong_test: 'num?', interrupted: 'num?' });
 const TOKEN_FIELDS = /** @type {const} */ ({ input: 'num?', cache_read: 'num?', cache_write: 'num?', output: 'num?', reasoning: 'num?' });
@@ -277,11 +287,44 @@ export const SHAPES = /** @type {const} */ ({
       ],
     },
   },
+  // shipmaster items 103 and 104 (after 0.51.0): `shipmaster item check <project> <id> --json`.
+  // The 104 keys (state, can_mark_ready, blocked_by, notes, main, record.anchor_*) may be absent.
+  'item-check': {
+    project: 'str?',
+    item: 'str?',
+    file: 'str?',
+    item_file_error: 'str?',
+    title: 'str?',
+    lane: 'str?',
+    source: SOURCE,
+    ready: READY,
+    record: {
+      '?': true,
+      anchor: 'str?',
+      result: 'str?',
+      cases: 'num?',
+      product_lines: 'num?',
+      adversarial: 'str?',
+      weighted_hundredths: 'num?',
+      case_limit: 'num?',
+      line_limit: 'num?',
+      overrun_percent: 'num?',
+      anchor_on_main: 'bool?',
+      anchor_behind: 'num?',
+    },
+    requirements: ['?', { applies: 'bool?', code: 'str?', field: 'str?', gap: 'str?', met: 'bool?', owner: 'str?' }],
+    text: 'str?',
+    state: 'str?',
+    can_mark_ready: 'bool?',
+    blocked_by: ['?', MARK],
+    notes: ['?', MARK],
+    main: { '?': true, base: 'str?', file: 'str?', error: 'str?' },
+  },
 });
 
 /**
  * Null when the document can be read, or why not (a technical text, in English).
- * @param {'status' | 'pending' | 'report' | 'watch'} kind @param {unknown} doc
+ * @param {keyof typeof SCHEMAS} kind @param {unknown} doc
  */
 export function docProblem(kind, doc) {
   if (!isObj(doc)) return 'the document is not a JSON object';
@@ -371,9 +414,58 @@ export const CODES = /** @type {const} */ ({
     'watch_project_unknown',
     // orq item 117: an item's events folder is a link, not a folder, or cannot be listed (args file, project, item).
     'events_unreadable',
+    // shipmaster item 103, item check: args path; path and item; path, item and files.
+    'project_not_found',
+    'item_file_missing',
+    'item_file_ambiguous',
     'usage',
   ],
   slotkind: ['runner', 'session'],
+  // shipmaster item 103: the 23 parts of ReadyGap::ALL, in its order, and who fills them (GapOwner).
+  // Open sets: an unknown part shows by its gap's text, an unknown owner as written.
+  ready_gap: [
+    'unread',
+    'title_missing',
+    'title_too_long',
+    'title_is_id',
+    'lane',
+    'area',
+    'section',
+    'problem',
+    'signal',
+    'process',
+    'criteria',
+    'criteria_numbering',
+    'choices',
+    'frozen_interface',
+    'placeholders',
+    'gate',
+    'gate_anchor',
+    'gate_result',
+    'gate_lines',
+    'lines_over',
+    'gate_cases',
+    'cases_over',
+    'adversarial',
+  ],
+  gap_owner: ['owner', 'pm', 'prep'],
+  // shipmaster item 104: what blocks marking the card ready, in its order, and the note (anchor_behind).
+  // Open set: an unknown code shows by its text.
+  mark_block: [
+    'state_unknown',
+    'item_finished',
+    'item_started',
+    'not_ready',
+    'main_unread',
+    'not_on_main',
+    'differs_from_main',
+    'anchor_not_on_main',
+    'anchor_behind',
+  ],
+  // shipmaster item 104: the item's state (an unknown one shows as blocked; `finished` is the app's
+  // own word for `started` whose first block is item_finished) and the card on main.
+  mark_state: ['started', 'finished', 'missing', 'blocked', 'uncommitted', 'ready'],
+  main_file: ['same', 'differs', 'missing'],
   // orq item 117's event kinds, roles and session ends (open sets: an unknown one shows as orq wrote it).
   watch_kind: ['session_start', 'message', 'tool', 'result', 'session_end'],
   watch_role: ['red', 'green', 'fix', 'review', 'draft'],
@@ -590,3 +682,45 @@ export const isSelf = (/** @type {unknown} */ by) => SELF_NAMES.some((n) => n ==
 /** An orq-error code as the app reads it: one it knows, else `refused` (orq item 082). */
 export const refusalCode = (/** @type {unknown} */ c) =>
   typeof c === 'string' && /** @type {readonly string[]} */ (CODES.refusal_code).includes(c) ? c : 'refused';
+
+// ---- shipmaster items 103 and 104: what an item's card still needs before its RED.
+
+/** Whether the status has item 103's keys: some item carries `ready` (a shipmaster after 0.51.0). @param {unknown} status */
+export const readyKnown = (status) => {
+  const s = /** @type {Record<string, any>} */ (isObj(status) ? status : {});
+  return arr(s.projects).some((/** @type {any} */ p) => arr(obj(p).items).some((/** @type {any} */ it) => isObj(obj(it).ready)));
+};
+/** An item's `ready` from the status, or null. @param {Record<string, any>} it */
+export const readyOf = (it) => (isObj(it.ready) ? /** @type {Record<string, any>} */ (it.ready) : null);
+/**
+ * `ready` unread with no item_file_error: the status did not read the project (item 103 L8), and
+ * the card may be fine; the project's `problem` says why.
+ * @param {Record<string, any>} it
+ */
+export const projectUnread = (it) => {
+  const r = readyOf(it);
+  return !!r && r.complete === false && arr(r.gaps).includes('unread') && !it.item_file_error;
+};
+/** The blocks only main resolves: the card is complete in the checkout, but not on main yet (or main is behind). */
+export const MAIN_ONLY = /** @type {const} */ (['main_unread', 'not_on_main', 'differs_from_main', 'anchor_not_on_main']);
+/** Whether an item check document has item 104's keys. @param {Record<string, any>} d */
+export const hasMark = (d) => typeof d.can_mark_ready === 'boolean';
+/**
+ * A complete card that only main keeps from being marked ready (item 104): its blocks, else null.
+ * @param {Record<string, any>} d an item check document
+ */
+export function mainOnlyBlocks(d) {
+  if (!hasMark(d) || d.can_mark_ready !== false || obj(d.ready).complete !== true) return null;
+  const bl = arr(d.blocked_by).map(obj);
+  return bl.length && bl.every((b) => /** @type {readonly unknown[]} */ (MAIN_ONLY).includes(b.code)) ? bl : null;
+}
+/**
+ * The state's code as the screen shows it: `started` whose first block is item_finished is
+ * `finished`; a value the app does not know (or `finished` itself) shows as `blocked`.
+ * @param {unknown} state @param {unknown} blocks
+ */
+export function markState(state, blocks) {
+  const first = /** @type {Record<string, any>} */ (obj(/** @type {any} */ (arr(/** @type {any} */ (blocks))[0])));
+  if (state === 'started') return first.code === 'item_finished' ? 'finished' : 'started';
+  return typeof state === 'string' && state !== 'finished' && /** @type {readonly string[]} */ (CODES.mark_state).includes(state) ? state : 'blocked';
+}

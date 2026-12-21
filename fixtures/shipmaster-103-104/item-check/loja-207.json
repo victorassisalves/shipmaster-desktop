@@ -1,0 +1,235 @@
+{
+  "blocked_by": [
+    {
+      "code": "not_ready",
+      "text": "the card has 1 gap"
+    }
+  ],
+  "can_mark_ready": false,
+  "file": "docs/items/item-207-w.md",
+  "item": "207",
+  "item_file_error": "docs/items/item-207-w.md: stream did not contain valid UTF-8",
+  "lane": null,
+  "main": {
+    "base": "main",
+    "error": null,
+    "file": null
+  },
+  "notes": [],
+  "project": "<root>/loja",
+  "ready": {
+    "complete": false,
+    "gaps": [
+      "unread"
+    ],
+    "owners": [
+      "prep"
+    ],
+    "text": "the item file cannot be read"
+  },
+  "record": {
+    "adversarial": null,
+    "anchor": null,
+    "anchor_behind": null,
+    "anchor_on_main": null,
+    "case_limit": 24,
+    "cases": null,
+    "line_limit": 1000,
+    "overrun_percent": 136,
+    "product_lines": null,
+    "result": null,
+    "weighted_hundredths": null
+  },
+  "requirements": [
+    {
+      "applies": true,
+      "code": "unread",
+      "field": null,
+      "gap": "the item file cannot be read",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "title_missing",
+      "field": "title",
+      "gap": null,
+      "met": null,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "title_too_long",
+      "field": "title",
+      "gap": null,
+      "met": null,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "title_is_id",
+      "field": "title",
+      "gap": null,
+      "met": null,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "lane",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "area",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "section",
+      "field": "problem",
+      "gap": null,
+      "met": null,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "problem",
+      "field": "problem",
+      "gap": null,
+      "met": null,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "signal",
+      "field": "success_signal",
+      "gap": null,
+      "met": null,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "process",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "criteria",
+      "field": "criteria",
+      "gap": null,
+      "met": null,
+      "owner": "pm"
+    },
+    {
+      "applies": true,
+      "code": "criteria_numbering",
+      "field": "criteria",
+      "gap": null,
+      "met": null,
+      "owner": "pm"
+    },
+    {
+      "applies": true,
+      "code": "choices",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "frozen_interface",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "placeholders",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_anchor",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_result",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_lines",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "lines_over",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_cases",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "cases_over",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "adversarial",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    }
+  ],
+  "schema": "shipmaster-item-check",
+  "source": null,
+  "state": "missing",
+  "text": "shipmaster item check: item 207 is not ready: 1 gap in docs/items/item-207-w.md",
+  "title": null,
+  "version": 1
+}

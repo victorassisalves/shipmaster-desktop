@@ -1,9 +1,11 @@
-//! The app's backend: six commands for the front, `app_info`, `orq_read`, `orq_watch`,
-//! `orq_answer`, `log_front` and `notices_config` (the notices' on/off and words). Notices of
+//! The app's backend: seven commands for the front, `app_info`, `orq_read`, `orq_watch`,
+//! `orq_item_check`, `orq_answer`, `log_front` and `notices_config` (the notices' on/off and words). Notices of
 //! new pending entries are decided and sent here (`notices`), with a reader of its own while
 //! the page sleeps. `orq_read` runs only `orq status|pending|report <path> --json`;
 //! `orq_watch` runs `orq watch <queue> <project> <id> --json --after=<cursor> --limit=<n>`
-//! (orq item 117) for a project of the last good `orq status`; `orq_answer`, the one write,
+//! (orq item 117) for a project of the last good `orq status`; `orq_item_check` runs
+//! `shipmaster item check <project> <id> --json` (shipmaster items 103 and 104) for a project
+//! path of the last good status, on its own slot; `orq_answer`, the one write,
 //! runs `orq answer <queue> <id> <choice> [--note] --json` for what the last good `orq pending`
 //! offers. One call at a time (see `commands`), and one watch at a time beside it.
 
@@ -310,6 +312,30 @@ async fn orq_watch(
     Ok(out)
 }
 
+/// What an item's card still needs before its RED, and whether it can be marked ready
+/// (`shipmaster item check --json`, shipmaster items 103 and 104), a read on its own slot
+/// (commands::item_check). Not logged per call: the board asks one per complete card.
+#[tauri::command]
+async fn orq_item_check(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, Arc<AppState>>,
+    project: String,
+    item: String,
+) -> Result<Outcome, ()> {
+    let state = Arc::clone(&state);
+    let c = ctx(&app, &state);
+    let out = tauri::async_runtime::spawn_blocking(move || {
+        commands::item_check(&state, &c, &project, &item, &|l, s, a, p, d| {
+            orq::run(l, s, a, p, d, orq::OUTPUT_CAP)
+        })
+    })
+    .await
+    .unwrap_or_else(|err| Outcome::SpawnFailed {
+        detail: err.to_string(),
+    });
+    Ok(out)
+}
+
 /// A screen that failed or an uncaught error in the front, into the app's log.
 #[tauri::command]
 fn log_front(level: String, message: String) {
@@ -349,6 +375,7 @@ pub fn run() {
             orq_read,
             orq_answer,
             orq_watch,
+            orq_item_check,
             log_front,
             notices_config
         ])

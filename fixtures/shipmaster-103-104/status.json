@@ -1,0 +1,671 @@
+{
+  "entries": [
+    {
+      "answer": null,
+      "area": null,
+      "closure": null,
+      "holder": null,
+      "item": "201",
+      "list": "now",
+      "listed": true,
+      "message": null,
+      "phase": null,
+      "project": "loja",
+      "reason": "overall_unknown",
+      "start": null,
+      "state": "waits",
+      "text": "waits: overall work in progress unknown, project solta cannot be read"
+    },
+    {
+      "answer": null,
+      "area": null,
+      "closure": null,
+      "holder": null,
+      "item": "202",
+      "list": "now",
+      "listed": true,
+      "message": null,
+      "phase": null,
+      "project": "loja",
+      "reason": "overall_unknown",
+      "start": null,
+      "state": "waits",
+      "text": "waits: overall work in progress unknown, project solta cannot be read"
+    },
+    {
+      "answer": null,
+      "area": null,
+      "closure": null,
+      "holder": null,
+      "item": "203",
+      "list": "now",
+      "listed": true,
+      "message": null,
+      "phase": null,
+      "project": "loja",
+      "reason": "overall_unknown",
+      "start": null,
+      "state": "waits",
+      "text": "waits: overall work in progress unknown, project solta cannot be read"
+    },
+    {
+      "answer": null,
+      "area": null,
+      "closure": null,
+      "holder": null,
+      "item": "204",
+      "list": "now",
+      "listed": true,
+      "message": null,
+      "phase": null,
+      "project": "loja",
+      "reason": "overall_unknown",
+      "start": null,
+      "state": "waits",
+      "text": "waits: overall work in progress unknown, project solta cannot be read"
+    },
+    {
+      "answer": null,
+      "area": null,
+      "closure": null,
+      "holder": null,
+      "item": "205",
+      "list": "now",
+      "listed": true,
+      "message": null,
+      "phase": null,
+      "project": "loja",
+      "reason": "overall_unknown",
+      "start": null,
+      "state": "waits",
+      "text": "waits: overall work in progress unknown, project solta cannot be read"
+    },
+    {
+      "answer": null,
+      "area": null,
+      "closure": null,
+      "holder": null,
+      "item": "206",
+      "list": "now",
+      "listed": true,
+      "message": null,
+      "phase": null,
+      "project": "loja",
+      "reason": "overall_unknown",
+      "start": null,
+      "state": "waits",
+      "text": "waits: overall work in progress unknown, project solta cannot be read"
+    },
+    {
+      "answer": null,
+      "area": null,
+      "closure": null,
+      "holder": null,
+      "item": "207",
+      "list": "now",
+      "listed": true,
+      "message": null,
+      "phase": null,
+      "project": "loja",
+      "reason": "overall_unknown",
+      "start": null,
+      "state": "waits",
+      "text": "waits: overall work in progress unknown, project solta cannot be read"
+    },
+    {
+      "answer": null,
+      "area": null,
+      "closure": null,
+      "holder": null,
+      "item": "208",
+      "list": "now",
+      "listed": true,
+      "message": null,
+      "phase": null,
+      "project": "loja",
+      "reason": "branch_exists",
+      "start": null,
+      "state": "waits_for_person",
+      "text": "waits for a person: branch item/208-w exists and has no worktree"
+    },
+    {
+      "answer": null,
+      "area": null,
+      "closure": null,
+      "holder": null,
+      "item": "209",
+      "list": "now",
+      "listed": true,
+      "message": null,
+      "phase": null,
+      "project": "loja",
+      "reason": null,
+      "start": null,
+      "state": "done",
+      "text": "done"
+    },
+    {
+      "answer": null,
+      "area": null,
+      "closure": null,
+      "holder": null,
+      "item": "301",
+      "list": "now",
+      "listed": true,
+      "message": null,
+      "phase": null,
+      "project": "tronco",
+      "reason": "overall_unknown",
+      "start": null,
+      "state": "waits",
+      "text": "waits: overall work in progress unknown, project solta cannot be read"
+    },
+    {
+      "answer": null,
+      "area": null,
+      "closure": null,
+      "holder": null,
+      "item": "401",
+      "list": "now",
+      "listed": true,
+      "message": null,
+      "phase": null,
+      "project": "solta",
+      "reason": "project_unread",
+      "start": null,
+      "state": "waits",
+      "text": "waits: project solta cannot be read"
+    }
+  ],
+  "file": "<root>/queues/q.toml",
+  "item_locks_error": null,
+  "limits": {
+    "runners": {
+      "allowed": 1,
+      "used": 0
+    },
+    "sessions": {
+      "allowed": 2,
+      "used": 0
+    },
+    "wip": {
+      "allowed": 4,
+      "used": null
+    }
+  },
+  "projects": [
+    {
+      "card_gate": false,
+      "in_progress": [],
+      "items": [
+        {
+          "areas": "a201",
+          "branches": [],
+          "card": {
+            "complete": true,
+            "criteria": 2,
+            "gaps": [],
+            "text": ""
+          },
+          "display_id": "LOJA-201",
+          "held_areas": null,
+          "id": "201",
+          "item_file_error": null,
+          "item_lock": null,
+          "item_lock_error": null,
+          "last_row": null,
+          "old_layout": false,
+          "ready": {
+            "complete": true,
+            "gaps": [],
+            "owners": [],
+            "text": ""
+          },
+          "run_lock": null,
+          "run_lock_error": null,
+          "source": {
+            "label": "Board",
+            "url": "https://example.invalid/b/1"
+          },
+          "step": null,
+          "title": "A person reads the card",
+          "worktree": null
+        },
+        {
+          "areas": "a202",
+          "branches": [],
+          "card": {
+            "complete": true,
+            "criteria": 2,
+            "gaps": [],
+            "text": ""
+          },
+          "display_id": "LOJA-202",
+          "held_areas": null,
+          "id": "202",
+          "item_file_error": null,
+          "item_lock": null,
+          "item_lock_error": null,
+          "last_row": null,
+          "old_layout": false,
+          "ready": {
+            "complete": true,
+            "gaps": [],
+            "owners": [],
+            "text": ""
+          },
+          "run_lock": null,
+          "run_lock_error": null,
+          "source": {
+            "label": null,
+            "url": "https://example.invalid/b/2"
+          },
+          "step": null,
+          "title": "A person reads the card",
+          "worktree": null
+        },
+        {
+          "areas": "a203",
+          "branches": [],
+          "card": {
+            "complete": true,
+            "criteria": 2,
+            "gaps": [],
+            "text": ""
+          },
+          "display_id": "LOJA-203",
+          "held_areas": null,
+          "id": "203",
+          "item_file_error": null,
+          "item_lock": null,
+          "item_lock_error": null,
+          "last_row": null,
+          "old_layout": false,
+          "ready": {
+            "complete": true,
+            "gaps": [],
+            "owners": [],
+            "text": ""
+          },
+          "run_lock": null,
+          "run_lock_error": null,
+          "source": {
+            "label": "Board",
+            "url": "https://example.invalid/b/3"
+          },
+          "step": null,
+          "title": "A person reads the card",
+          "worktree": null
+        },
+        {
+          "areas": "a204",
+          "branches": [],
+          "card": {
+            "complete": true,
+            "criteria": 2,
+            "gaps": [],
+            "text": ""
+          },
+          "display_id": "LOJA-204",
+          "held_areas": null,
+          "id": "204",
+          "item_file_error": null,
+          "item_lock": null,
+          "item_lock_error": null,
+          "last_row": null,
+          "old_layout": false,
+          "ready": {
+            "complete": true,
+            "gaps": [],
+            "owners": [],
+            "text": ""
+          },
+          "run_lock": null,
+          "run_lock_error": null,
+          "source": {
+            "label": "Board",
+            "url": "https://example.invalid/b/4"
+          },
+          "step": null,
+          "title": "A person reads the card",
+          "worktree": null
+        },
+        {
+          "areas": "a205",
+          "branches": [],
+          "card": {
+            "complete": true,
+            "criteria": 2,
+            "gaps": [],
+            "text": ""
+          },
+          "display_id": "LOJA-205",
+          "held_areas": null,
+          "id": "205",
+          "item_file_error": null,
+          "item_lock": null,
+          "item_lock_error": null,
+          "last_row": null,
+          "old_layout": false,
+          "ready": {
+            "complete": true,
+            "gaps": [],
+            "owners": [],
+            "text": ""
+          },
+          "run_lock": null,
+          "run_lock_error": null,
+          "source": {
+            "label": "Board",
+            "url": "https://example.invalid/b/5"
+          },
+          "step": null,
+          "title": "A person reads the card",
+          "worktree": null
+        },
+        {
+          "areas": "docs",
+          "branches": [],
+          "card": {
+            "complete": false,
+            "criteria": 0,
+            "gaps": [
+              "signal",
+              "criteria"
+            ],
+            "text": "no Success signal bullet with text under ## Discovery card, no numbered line under ## Acceptance criteria"
+          },
+          "display_id": "LOJA-206",
+          "held_areas": null,
+          "id": "206",
+          "item_file_error": null,
+          "item_lock": null,
+          "item_lock_error": null,
+          "last_row": null,
+          "old_layout": false,
+          "ready": {
+            "complete": false,
+            "gaps": [
+              "signal",
+              "process",
+              "criteria",
+              "placeholders",
+              "gate",
+              "gate_anchor",
+              "gate_result",
+              "gate_lines"
+            ],
+            "owners": [
+              "owner",
+              "pm",
+              "prep"
+            ],
+            "text": "no Success signal bullet with text under ## Discovery card, no Process bullet with text under ## Discovery card, no numbered line under ## Acceptance criteria, 1 <fill:...> markers left\n<fill: what goes here>, no ## Pre-RED gate section, no single - Anchor: <commit> line under ## Pre-RED gate, no single - Result: passed line under ## Pre-RED gate, no single - Product lines: <n> line under ## Pre-RED gate"
+          },
+          "run_lock": null,
+          "run_lock_error": null,
+          "source": {
+            "label": null,
+            "url": "https://example.invalid/c/6"
+          },
+          "step": null,
+          "title": "Rename the docs folder",
+          "worktree": null
+        },
+        {
+          "areas": "*",
+          "branches": [],
+          "card": {
+            "complete": false,
+            "criteria": 0,
+            "gaps": [
+              "unread"
+            ],
+            "text": "the item file cannot be read"
+          },
+          "display_id": "LOJA-207",
+          "held_areas": null,
+          "id": "207",
+          "item_file_error": "docs/items/item-207-w.md: stream did not contain valid UTF-8",
+          "item_lock": null,
+          "item_lock_error": null,
+          "last_row": null,
+          "old_layout": false,
+          "ready": {
+            "complete": false,
+            "gaps": [
+              "unread"
+            ],
+            "owners": [
+              "prep"
+            ],
+            "text": "the item file cannot be read"
+          },
+          "run_lock": null,
+          "run_lock_error": null,
+          "source": null,
+          "step": null,
+          "title": null,
+          "worktree": null
+        },
+        {
+          "areas": "a208",
+          "branches": [
+            "item/208-w"
+          ],
+          "card": {
+            "complete": true,
+            "criteria": 2,
+            "gaps": [],
+            "text": ""
+          },
+          "display_id": "LOJA-208",
+          "held_areas": null,
+          "id": "208",
+          "item_file_error": null,
+          "item_lock": null,
+          "item_lock_error": null,
+          "last_row": null,
+          "old_layout": false,
+          "ready": {
+            "complete": true,
+            "gaps": [],
+            "owners": [],
+            "text": ""
+          },
+          "run_lock": null,
+          "run_lock_error": null,
+          "source": {
+            "label": "Board",
+            "url": "https://example.invalid/b/8"
+          },
+          "step": null,
+          "title": "A person reads the card",
+          "worktree": null
+        },
+        {
+          "areas": "a209",
+          "branches": [],
+          "card": {
+            "complete": true,
+            "criteria": 2,
+            "gaps": [],
+            "text": ""
+          },
+          "display_id": "LOJA-209",
+          "held_areas": null,
+          "id": "209",
+          "item_file_error": null,
+          "item_lock": null,
+          "item_lock_error": null,
+          "last_row": null,
+          "old_layout": false,
+          "ready": {
+            "complete": true,
+            "gaps": [],
+            "owners": [],
+            "text": ""
+          },
+          "run_lock": null,
+          "run_lock_error": null,
+          "source": {
+            "label": "Board",
+            "url": "https://example.invalid/b/9"
+          },
+          "step": null,
+          "title": "A person reads the card",
+          "worktree": null
+        }
+      ],
+      "key": "LOJA",
+      "name": "loja",
+      "path": "<root>/loja",
+      "problem": null,
+      "stale_base": "not_checked",
+      "stale_base_behind": null,
+      "stale_base_detail": "no origin remote",
+      "wip": {
+        "allowed": 2,
+        "used": 0
+      }
+    },
+    {
+      "card_gate": false,
+      "in_progress": [],
+      "items": [
+        {
+          "areas": "*",
+          "branches": [],
+          "card": {
+            "complete": false,
+            "criteria": 0,
+            "gaps": [
+              "unread"
+            ],
+            "text": "the item file cannot be read"
+          },
+          "display_id": "SOLTA-401",
+          "held_areas": null,
+          "id": "401",
+          "item_file_error": null,
+          "item_lock": null,
+          "item_lock_error": null,
+          "last_row": null,
+          "old_layout": false,
+          "ready": {
+            "complete": false,
+            "gaps": [
+              "unread"
+            ],
+            "owners": [
+              "prep"
+            ],
+            "text": "the item file cannot be read"
+          },
+          "run_lock": null,
+          "run_lock_error": null,
+          "source": null,
+          "step": null,
+          "title": null,
+          "worktree": null
+        }
+      ],
+      "key": "SOLTA",
+      "name": "solta",
+      "path": "<root>/solta",
+      "problem": "git rev-parse failed: <root>/solta is not the top folder of a git checkout: fatal: not a git repository (or any of the parent directories): .git",
+      "stale_base": "not_checked",
+      "stale_base_behind": null,
+      "stale_base_detail": null,
+      "wip": {
+        "allowed": 2,
+        "used": null
+      }
+    },
+    {
+      "card_gate": false,
+      "in_progress": [],
+      "items": [
+        {
+          "areas": "a301",
+          "branches": [],
+          "card": {
+            "complete": true,
+            "criteria": 2,
+            "gaps": [],
+            "text": ""
+          },
+          "display_id": "TRONCO-301",
+          "held_areas": null,
+          "id": "301",
+          "item_file_error": null,
+          "item_lock": null,
+          "item_lock_error": null,
+          "last_row": null,
+          "old_layout": false,
+          "ready": {
+            "complete": true,
+            "gaps": [],
+            "owners": [],
+            "text": ""
+          },
+          "run_lock": null,
+          "run_lock_error": null,
+          "source": {
+            "label": "Board",
+            "url": "https://example.invalid/t/1"
+          },
+          "step": null,
+          "title": "A person reads the card",
+          "worktree": null
+        }
+      ],
+      "key": "TRONCO",
+      "name": "tronco",
+      "path": "<root>/tronco",
+      "problem": null,
+      "stale_base": "not_checked",
+      "stale_base_behind": null,
+      "stale_base_detail": "no origin remote",
+      "wip": {
+        "allowed": 2,
+        "used": 0
+      }
+    }
+  ],
+  "schema": "shipmaster-status",
+  "slots": {
+    "runners": [
+      {
+        "alive": null,
+        "detail": null,
+        "index": 1,
+        "path": "<root>/queues/q.toml.orq/runner-1.lock",
+        "pid": null,
+        "session_dir": null,
+        "state": "free"
+      }
+    ],
+    "sessions": [
+      {
+        "alive": null,
+        "detail": null,
+        "index": 1,
+        "path": "<root>/queues/q.toml.orq/session-1.lock",
+        "pid": null,
+        "session_dir": null,
+        "state": "free"
+      },
+      {
+        "alive": null,
+        "detail": null,
+        "index": 2,
+        "path": "<root>/queues/q.toml.orq/session-2.lock",
+        "pid": null,
+        "session_dir": null,
+        "state": "free"
+      }
+    ]
+  },
+  "version": 1
+}

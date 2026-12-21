@@ -1,0 +1,15 @@
+{
+  "args": {},
+  "by": "shipmaster",
+  "code": "usage",
+  "command": "item check",
+  "lines": [
+    "shipmaster: usage: shipmaster item check <project> <id> [--json]"
+  ],
+  "next": "",
+  "schema": "shipmaster-error",
+  "text": "shipmaster: usage: shipmaster item check <project> <id> [--json]",
+  "version": 1,
+  "what": "shipmaster item check <project> <id> [--json]",
+  "why": ""
+}

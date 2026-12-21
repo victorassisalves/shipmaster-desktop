@@ -1,0 +1,20 @@
+{
+  "args": {
+    "item": "299",
+    "path": "<root>/loja"
+  },
+  "by": "shipmaster",
+  "code": "item_file_missing",
+  "command": "item check",
+  "lines": [
+    "shipmaster refused: item 299 has no item file in <root>/loja",
+    "Why: shipmaster item check reads docs/items/item-299-*.md in the project's folder, and there is none",
+    "Next: write that file, or give the id of an item that has one"
+  ],
+  "next": "write that file, or give the id of an item that has one",
+  "schema": "shipmaster-error",
+  "text": "shipmaster refused: item 299 has no item file in <root>/loja\nWhy: shipmaster item check reads docs/items/item-299-*.md in the project's folder, and there is none\nNext: write that file, or give the id of an item that has one",
+  "version": 1,
+  "what": "item 299 has no item file in <root>/loja",
+  "why": "shipmaster item check reads docs/items/item-299-*.md in the project's folder, and there is none"
+}

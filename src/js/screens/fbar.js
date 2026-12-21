@@ -3,9 +3,9 @@
 // M" counts, for Quadro, Roadmap and Precisa de você. The rules are filters.js; app.js builds the
 // search field once (so typing never loses the caret) and patches these chips on each redraw.
 import { html } from '../html.js';
-import { quietWait } from '../contract.js';
-import { itemOf, off, gapList } from '../ui.js';
-import { passes, facet, areaFacet, baseOf, isActive, reasonOf, cardOpenOf, meSet, NO_REASON } from '../filters.js';
+import { quietWait, readyKnown, obj } from '../contract.js';
+import { itemOf, off, gapList, readyGapList } from '../ui.js';
+import { passes, facet, areaFacet, baseOf, isActive, reasonOf, cardOpenOf, readyOpenOf, readyOn, meSet, NO_REASON } from '../filters.js';
 import { boardByOf } from '../pipeline.js';
 
 /** @typedef {import('../ui.js').Ctx} Ctx */
@@ -13,12 +13,12 @@ import { boardByOf } from '../pipeline.js';
 
 /** What matching needs, from the context. @param {Ctx} c @returns {import('../filters.js').Scope} */
 export const scopeOf = (c) => ({
-  f: c.filter || { q: '', me: false, areas: [], reasons: [], cardOpen: false },
+  f: c.filter || { q: '', me: false, areas: [], reasons: [], cardOpen: false, readyOpen: false },
   status: c.status,
   me: meSet(c.pending, c.status),
 });
 /** Whether the filters narrow this screen. @param {Ctx} c */
-export const activeIn = (c) => !!c.filter && isActive(c.filter, c.view || '');
+export const activeIn = (c) => !!c.filter && isActive(c.filter, c.view || '', c.status);
 /** "3 of 7" while a filter narrows the screen, else the total. @param {Ctx} c @param {number} shown @param {number} total */
 export const countOf = (c, shown, total) => (activeIn(c) ? c.i.t('filter.of', { shown: c.i.num(shown), total: c.i.num(total) }) : c.i.num(total));
 
@@ -37,6 +37,7 @@ function summary(c) {
     if (f.areas.length) out.push(i.t('filter.sum_area', { list: f.areas.map((v) => areaLabel(i, v)).join(', ') }));
     if (f.reasons.length) out.push(i.t('filter.sum_reason', { list: f.reasons.map((v) => reasonLabel(i, v)).join(', ') }));
     if (f.cardOpen) out.push(i.t('filter.card'));
+    if (readyOn(f, c.status)) out.push(i.t('filter.ready'));
   }
   return out;
 }
@@ -138,6 +139,7 @@ export function chips(c) {
   let out = html``;
   if (view !== 'inbox' && c.status) {
     const s = scopeOf(c);
+    const ready = readyKnown(c.status);
     const base = baseOf(c.status, c.scope, view);
     const meN = base.filter((e) => passes(s, e, 'me') && s.me.has(e.project + '/' + e.item)).length;
     const cards = base.filter((e) => passes(s, e, 'cardOpen') && cardOpenOf(c.status, e));
@@ -163,13 +165,40 @@ export function chips(c) {
         title="${gaps || i.t('filter.card_none')}"
       >
         ${i.t('filter.card_n', { n: i.num(cards.length) })}</button
-      ><span class="flater"
-        >${off(i, 'filter.readiness', 'filter.readiness_tip', 'tag.no_field')}${off(i, 'filter.feature', 'filter.feature_tip', 'tag.no_field')}</span
+      >${readyChip(c, s, base)}<span class="flater"
+        >${off(i, 'filter.readiness', ready ? 'filter.readiness_tip_ready' : 'filter.readiness_tip', 'tag.no_field')}${off(
+          i,
+          'filter.feature',
+          ready ? 'filter.feature_tip_ready' : 'filter.feature_tip',
+          'tag.no_field',
+        )}</span
       >`;
   }
   return html`${view === 'board' ? columns(c) : ''}${out}${
     activeIn(c) ? html`<button class="btn link sm" data-act="f-clear" data-key="f-clear">${i.t('filter.clear')}</button>` : ''
   }`;
+}
+
+/**
+ * "Não pronto (n)", next to "Ficha incompleta" and like it (shipmaster item 103): the cards whose
+ * `ready.complete` is false. Only when the status has `ready` (none before it).
+ * @param {Ctx} c @param {import('../filters.js').Scope} s @param {import('../filters.js').Entry[]} base
+ */
+function readyChip(c, s, base) {
+  if (!readyKnown(c.status)) return '';
+  const { i } = c;
+  const on = readyOn(s.f, c.status);
+  const l = base.filter((e) => passes(s, e, 'readyOpen') && readyOpenOf(c.status, e));
+  const tip = l.map((e) => e.project + ' ' + e.item + ': ' + readyGapList(i, obj(itemOf(c.status, e.project, e.item).ready).gaps)).join('\n');
+  return html`<button
+    class="btn sm fchip${on ? ' on' : ''}"
+    data-act="f-ready"
+    data-key="f-ready"
+    aria-pressed="${on ? 'true' : 'false'}"
+    title="${tip || i.t('filter.ready_none')}"
+  >
+    ${i.t('filter.ready_n', { n: i.num(l.length) })}
+  </button>`;
 }
 
 /**

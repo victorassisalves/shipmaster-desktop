@@ -6,6 +6,7 @@ import { html } from '../html.js';
 import { arr, obj, CODES } from '../contract.js';
 import { binOf, itemOf, entryTitle, gapList, lastRowText, areaChips, titleOf, displayIdOf, closureText } from '../ui.js';
 import { liveSection } from './live.js';
+import { readySection } from './ready.js';
 
 /** @typedef {import('../ui.js').Ctx} Ctx */
 /** @typedef {import('../ui.js').I18n} I18n */
@@ -108,6 +109,6 @@ export function detailPanel(c) {
       ${row('card', 'detail.card', html`${cardText}${it.item_file_error ? html`<div class="warn-text small">${i.t('board.item_file', { why: it.item_file_error })}</div>` : ''}`)}
       ${row('text', 'board.orq_text', html`<span class="mono small" lang="en">${e.text}</span>`)}
     </dl>
-    ${liveTop ? '' : live}
+    ${readySection(c, e)}${liveTop ? '' : live}
   </aside>`;
 }

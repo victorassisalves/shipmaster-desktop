@@ -5,7 +5,8 @@
 // changes nothing touches no DOM; one that changes a part replaces only that part. main.js
 // builds the app over the real window; tests build it over their own.
 import { html, raw, str } from './html.js';
-import { arr, obj, offeredAnswers, safeUrl, CODES, docProblem } from './contract.js';
+import { arr, obj, offeredAnswers, safeUrl, CODES, docProblem, readyKnown } from './contract.js';
+import { wantsCheck } from './screens/ready.js';
 import { patch, forget } from './patch.js';
 import { anchorKeep, POINTER } from './anchor.js';
 import { LOCALES, makeI18n, pickLocale } from './i18n.js';
@@ -171,6 +172,10 @@ export function createApp(env) {
     /** @type {Set<string>} */ liveHints: new Set(),
     /** The installed orq has no `watch`: no card gets "ao vivo", and the hints are not read. */
     noWatch: false,
+    /** The last `shipmaster item check` of the open panel's item and of each complete card (shipmaster items 103 and 104), by panel key. */
+    /** @type {Map<string, import('./ui.js').ItemCheckRead>} */ checks: new Map(),
+    /** The installed shipmaster has no `item check` (0.51.0 answers with its usage line): not read again until another queue opens. */
+    noCheck: false,
     /** The filter bar's state (Quadro, Roadmap, Precisa de você): in memory only, kept across screens. */
     f: emptyFilter(),
     /** The filter menu open now ('areas' or 'reasons'), if any. */
@@ -579,6 +584,8 @@ export function createApp(env) {
       boardBy: UI.boardBy,
       more: UI.more,
       prSeen: prSeen(),
+      checks: UI.checks,
+      noCheck: UI.noCheck,
     };
   }
 
@@ -897,6 +904,7 @@ export function createApp(env) {
     stopWatch();
     $('view').scrollTop = 0;
     render();
+    if (UI.view === 'board') refreshChecks();
     return sched.wantReports(wantsReports());
   }
   function setLocale(/** @type {string} */ l) {
@@ -931,6 +939,8 @@ export function createApp(env) {
     stopWatch(); // its cursor and events belong to the old queue
     UI.liveHints.clear();
     UI.noWatch = false;
+    UI.checks.clear(); // another queue's projects
+    UI.noCheck = false;
     UI.f = emptyFilter(); // another queue's areas and reasons mean nothing here
     UI.fOpen = null;
     const fq = /** @type {HTMLInputElement | null} */ (document.getElementById('fq'));
@@ -948,6 +958,7 @@ export function createApp(env) {
     UI.detail = key;
     startWatch(key);
     render();
+    refreshChecks(); // its item's shipmaster item check, first
     watchTick(); // after the redraw: it reads only while the section is on screen
     const sec = live ? /** @type {HTMLElement | null} */ (document.getElementById('watch-sec')) : null;
     if (sec) {
@@ -1082,6 +1093,85 @@ export function createApp(env) {
     }
     if (changed) later();
   }
+  // ---- shipmaster item check (shipmaster items 103 and 104): read only when the status has `ready`.
+  /** The check round in flight: one at a time, never awaited by the status cycle. */
+  let checking = false;
+  /** Another round was asked while one ran (a panel opened): it runs right after. */
+  let checkAgain = false;
+  /** The items to check, the open panel's first: then each card of the board that wantsCheck (ready.js). */
+  function checkTargets() {
+    const status = sched.state.status;
+    if (!status || !readyKnown(status) || UI.noCheck) return [];
+    const projects = arr(obj(status).projects).map(obj);
+    const pathOf = (/** @type {unknown} */ name) => {
+      const p = projects.find((x) => x.name === name);
+      return p && typeof p.path === 'string' ? p.path : null;
+    };
+    /** @type {{ key: string, project: string, item: string }[]} */
+    const out = [];
+    const add = (/** @type {Record<string, any>} */ e) => {
+      const key = e.project + '/' + e.item;
+      const path = pathOf(e.project);
+      if (path && !out.some((t) => t.key === key)) out.push({ key, project: path, item: String(e.item) });
+    };
+    const entries = arr(obj(status).entries).map(obj);
+    const open = UI.detail && entries.find((e) => e.project + '/' + e.item === UI.detail);
+    if (open) add(open);
+    if (UI.view === 'board') for (const e of entries) if (wantsCheck(e, itemOf(status, e.project, e.item))) add(e);
+    return out;
+  }
+  function refreshChecks() {
+    if (checking) {
+      checkAgain = true;
+      return;
+    }
+    checking = true;
+    readChecks().finally(() => {
+      checking = false;
+      if (checkAgain) {
+        checkAgain = false;
+        refreshChecks();
+      }
+    });
+  }
+  async function readChecks() {
+    const queue = sched.state.queue;
+    if (!env.invoke) return;
+    const inv = env.invoke;
+    const targets = checkTargets();
+    // Cards no longer checked lose what they had, but for the open panel's.
+    const keep = new Set(targets.map((t) => t.key));
+    let changed = false;
+    for (const k of [...UI.checks.keys()]) if (!keep.has(k)) changed = UI.checks.delete(k) || changed;
+    const status = sched.state.status;
+    for (const t of targets) {
+      // Already read for this status (a panel opened on a card the board just checked).
+      const had = UI.checks.get(t.key);
+      if (had && had.of === status && had.kind !== 'busy') continue;
+      let out;
+      try {
+        out = await inv('orq_item_check', { project: t.project, item: t.item });
+      } catch (err) {
+        out = { kind: 'failed', exit: null, stderr: String(err) };
+      }
+      if (sched.state.queue !== queue) return; // another queue opened meanwhile
+      const o = obj(out);
+      const kind = typeof o.kind === 'string' ? o.kind : 'bad_json';
+      if (kind === 'usage') {
+        // A shipmaster without `item check`: nothing to show, and no more calls.
+        UI.noCheck = true;
+        UI.checks.clear();
+        changed = true;
+        break;
+      }
+      if (kind === 'busy') continue;
+      const doc = kind === 'ok' && !docProblem('item-check', o.doc) ? /** @type {Record<string, any>} */ (o.doc) : null;
+      const before = UI.checks.get(t.key);
+      UI.checks.set(t.key, { doc, kind: doc || kind !== 'ok' ? kind : 'bad_json', outcome: out, at: now(), of: status });
+      changed = changed || !before || JSON.stringify(before.doc) !== JSON.stringify(doc) || before.kind !== kind;
+    }
+    if (changed) later();
+  }
   /** The polite live region: written only when what it says changes (never each event). */
   let said = '';
   function say(/** @type {string} */ text) {
@@ -1142,6 +1232,9 @@ export function createApp(env) {
       if (next) next.focus();
     } else if (b.dataset.act === 'f-card') {
       UI.f.cardOpen = !UI.f.cardOpen;
+      filtered();
+    } else if (b.dataset.act === 'f-ready') {
+      UI.f.readyOpen = !UI.f.readyOpen;
       filtered();
     } else if (b.dataset.act === 'f-open') {
       UI.fOpen = UI.fOpen === v ? null : v;
@@ -1223,11 +1316,11 @@ export function createApp(env) {
       env.storage.set('notices', noticesOn() ? 'off' : 'on');
       sendNoticeConfig();
       renderTop();
-    } else if (b.dataset.act === 'copy') copy(v);
+    } else if (b.dataset.act === 'copy') copy(v, b.dataset.toast === 'link' ? 'toast.link_copied' : 'toast.copied');
   });
-  function copy(/** @type {string} */ text) {
+  function copy(/** @type {string} */ text, done = 'toast.copied') {
     (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject(new Error(i.t('toast.no_clipboard')))).then(
-      () => toast(i.t('toast.copied')),
+      () => toast(i.t(done)),
       (err) => toast(i.t('toast.copy_failed', { why: err.message })),
     );
   }
@@ -1362,6 +1455,7 @@ export function createApp(env) {
     if (UI.noticeConfig === 'failed') sendNoticeConfig();
     await sched.refresh();
     refreshHints();
+    refreshChecks();
     await sched.wantReports(wantsReports());
     if (old && UI.fatal && UI.fatalCycle < n) {
       UI.fatal = null;
@@ -1378,6 +1472,7 @@ export function createApp(env) {
     if (queue) {
       await sched.setQueue(queue);
       refreshHints();
+      refreshChecks();
     } else render();
   }
 

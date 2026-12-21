@@ -33,6 +33,10 @@ pub enum Sub {
     /// call takes a project, an id and a cursor, so only [`build_watch_argv`] builds it, and
     /// [`Sub::parse`] does not list it.
     Watch,
+    /// `shipmaster item check <project> <id> --json` (shipmaster items 103 and 104), a read: what
+    /// an item's card still needs before its RED, and whether it can be marked ready. Its call
+    /// takes a project's path and an id, so only [`build_item_check_argv`] builds it.
+    ItemCheck,
 }
 
 impl Sub {
@@ -51,6 +55,7 @@ impl Sub {
             Sub::Report => "report",
             Sub::Answer => "answer",
             Sub::Watch => "watch",
+            Sub::ItemCheck => "item check",
         }
     }
     /// The `schema` the JSON document carries before orq item 124; [`schema_is`] also takes its
@@ -62,6 +67,8 @@ impl Sub {
             Sub::Report => "orq-report",
             Sub::Answer => "orq-answer",
             Sub::Watch => "orq-watch",
+            // New after orq item 124: it has only the `shipmaster-` name.
+            Sub::ItemCheck => "shipmaster-item-check",
         }
     }
     /// Deadline per call. The report reads the whole journal and `shipcraft report`: it is the slowest
@@ -70,7 +77,8 @@ impl Sub {
     /// 10 s and a few more when it hangs. The front's ANSWER_BUSY_BUDGET_MS must stay above both.
     pub fn deadline(self) -> Duration {
         match self {
-            Sub::Status | Sub::Answer | Sub::Watch => Duration::from_secs(20),
+            // The check reads git and the journal of one project (~0.15 s on 133 items, item 104 L7).
+            Sub::Status | Sub::Answer | Sub::Watch | Sub::ItemCheck => Duration::from_secs(20),
             Sub::Pending | Sub::Report => Duration::from_secs(90),
         }
     }
@@ -443,6 +451,23 @@ pub fn build_watch_argv(
         format!("--limit={limit}"),
     ]);
     Ok(argv)
+}
+
+/// `item check <project> <id> --json` (shipmaster items 103 and 104): the project's path as
+/// [`build_argv`] checks a path (the caller also checks it is one the last good status named),
+/// and an item id as shipmaster checks it.
+pub fn build_item_check_argv(project: &Path, item: &str) -> Result<Vec<String>, String> {
+    let checked = build_argv(Sub::ItemCheck, project)?;
+    if !is_item_id(item) {
+        return Err(format!("item check id refused: {}", item.escape_debug()));
+    }
+    Ok(vec![
+        "item".into(),
+        "check".into(),
+        checked[1].clone(),
+        item.to_string(),
+        "--json".into(),
+    ])
 }
 
 /// Checks the document: JSON, the expected `schema` and `version` 1. Unknown keys are ignored.
@@ -915,6 +940,85 @@ mod tests {
             "STATUS",
         ] {
             assert_eq!(Sub::parse(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn item_check_reads_the_real_documents_and_0_51_0_answers_with_its_usage() {
+        assert_eq!(Sub::parse("item"), None);
+        assert_eq!(Sub::parse("item check"), None);
+        assert_eq!(Sub::ItemCheck.schema(), "shipmaster-item-check");
+        let dir = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../fixtures/shipmaster-103-104/item-check"
+        );
+        let mut seen = 0;
+        for f in std::fs::read_dir(dir).unwrap() {
+            let path = f.unwrap().path();
+            let name = path.file_name().unwrap().to_string_lossy().into_owned();
+            let doc = std::fs::read(&path).unwrap();
+            let refusal = [
+                "project_not_found",
+                "item_file_missing",
+                "item_file_ambiguous",
+            ]
+            .iter()
+            .find(|c| name == format!("{c}.json"));
+            match (refusal, name.as_str()) {
+                (Some(code), _) => match classify(Sub::ItemCheck, Some(1), &doc, b"", 1) {
+                    Outcome::Refused {
+                        refusal: Some(r), ..
+                    } => {
+                        assert_eq!(r.code, *code);
+                        assert!(r.args.contains_key("path"), "{name}");
+                    }
+                    o => panic!("{name}: {o:?}"),
+                },
+                (None, "usage.json") => assert!(matches!(
+                    classify(Sub::ItemCheck, Some(2), &doc, b"", 1),
+                    Outcome::Usage {
+                        refusal: Some(_),
+                        ..
+                    }
+                )),
+                (None, _) => {
+                    assert!(
+                        matches!(
+                            classify(Sub::ItemCheck, Some(0), &doc, b"", 1),
+                            Outcome::Ok { .. }
+                        ),
+                        "{name}"
+                    );
+                    assert!(matches!(
+                        classify(Sub::Status, Some(0), &doc, b"", 1),
+                        Outcome::BadJson { .. }
+                    ));
+                }
+            }
+            seen += 1;
+        }
+        assert_eq!(seen, 15);
+        let usage = fixture("shipmaster-103-104/item-check-usage-0.51.0.stderr.txt");
+        assert!(matches!(
+            classify(Sub::ItemCheck, Some(2), b"", usage.as_bytes(), 1),
+            Outcome::Usage { refusal: None, .. }
+        ));
+    }
+
+    #[test]
+    fn item_check_argv_takes_an_absolute_path_and_an_item_id() {
+        let p = if cfg!(windows) {
+            "C:\\x\\loja"
+        } else {
+            "/x/loja"
+        };
+        assert_eq!(
+            build_item_check_argv(Path::new(p), "201").unwrap(),
+            ["item", "check", p, "201", "--json"]
+        );
+        assert!(build_item_check_argv(Path::new("loja"), "201").is_err());
+        for id in ["", "-1", "A", "_1", "1/2", &"1".repeat(41)] {
+            assert!(build_item_check_argv(Path::new(p), id).is_err(), "{id}");
         }
     }
 

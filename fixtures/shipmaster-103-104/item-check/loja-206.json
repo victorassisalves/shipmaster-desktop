@@ -1,0 +1,247 @@
+{
+  "blocked_by": [
+    {
+      "code": "not_ready",
+      "text": "the card has 8 gaps"
+    }
+  ],
+  "can_mark_ready": false,
+  "file": "docs/items/item-206-w.md",
+  "item": "206",
+  "item_file_error": null,
+  "lane": "mechanical",
+  "main": {
+    "base": "main",
+    "error": null,
+    "file": "same"
+  },
+  "notes": [],
+  "project": "<root>/loja",
+  "ready": {
+    "complete": false,
+    "gaps": [
+      "signal",
+      "process",
+      "criteria",
+      "placeholders",
+      "gate",
+      "gate_anchor",
+      "gate_result",
+      "gate_lines"
+    ],
+    "owners": [
+      "owner",
+      "pm",
+      "prep"
+    ],
+    "text": "no Success signal bullet with text under ## Discovery card, no Process bullet with text under ## Discovery card, no numbered line under ## Acceptance criteria, 1 <fill:...> markers left\n<fill: what goes here>, no ## Pre-RED gate section, no single - Anchor: <commit> line under ## Pre-RED gate, no single - Result: passed line under ## Pre-RED gate, no single - Product lines: <n> line under ## Pre-RED gate"
+  },
+  "record": {
+    "adversarial": null,
+    "anchor": null,
+    "anchor_behind": null,
+    "anchor_on_main": null,
+    "case_limit": 24,
+    "cases": null,
+    "line_limit": 1000,
+    "overrun_percent": 136,
+    "product_lines": null,
+    "result": null,
+    "weighted_hundredths": null
+  },
+  "requirements": [
+    {
+      "applies": true,
+      "code": "unread",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "title_missing",
+      "field": "title",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "title_too_long",
+      "field": "title",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "title_is_id",
+      "field": "title",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "lane",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "area",
+      "field": null,
+      "gap": null,
+      "met": true,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "section",
+      "field": "problem",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "problem",
+      "field": "problem",
+      "gap": null,
+      "met": true,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "signal",
+      "field": "success_signal",
+      "gap": "no Success signal bullet with text under ## Discovery card",
+      "met": false,
+      "owner": "owner"
+    },
+    {
+      "applies": true,
+      "code": "process",
+      "field": null,
+      "gap": "no Process bullet with text under ## Discovery card",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "criteria",
+      "field": "criteria",
+      "gap": "no numbered line under ## Acceptance criteria",
+      "met": false,
+      "owner": "pm"
+    },
+    {
+      "applies": true,
+      "code": "criteria_numbering",
+      "field": "criteria",
+      "gap": null,
+      "met": true,
+      "owner": "pm"
+    },
+    {
+      "applies": false,
+      "code": "choices",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": false,
+      "code": "frozen_interface",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "placeholders",
+      "field": null,
+      "gap": "1 <fill:...> markers left\n<fill: what goes here>",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate",
+      "field": null,
+      "gap": "no ## Pre-RED gate section",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_anchor",
+      "field": null,
+      "gap": "no single - Anchor: <commit> line under ## Pre-RED gate",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_result",
+      "field": null,
+      "gap": "no single - Result: passed line under ## Pre-RED gate",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "gate_lines",
+      "field": null,
+      "gap": "no single - Product lines: <n> line under ## Pre-RED gate",
+      "met": false,
+      "owner": "prep"
+    },
+    {
+      "applies": true,
+      "code": "lines_over",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": false,
+      "code": "gate_cases",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": false,
+      "code": "cases_over",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    },
+    {
+      "applies": false,
+      "code": "adversarial",
+      "field": null,
+      "gap": null,
+      "met": null,
+      "owner": "prep"
+    }
+  ],
+  "schema": "shipmaster-item-check",
+  "source": {
+    "label": null,
+    "url": "https://example.invalid/c/6"
+  },
+  "state": "missing",
+  "text": "shipmaster item check: item 206 is not ready: 8 gaps in docs/items/item-206-w.md",
+  "title": "Rename the docs folder",
+  "version": 1
+}

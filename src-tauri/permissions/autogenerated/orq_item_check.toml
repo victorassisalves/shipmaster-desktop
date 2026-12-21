@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-orq-item-check"
+description = "Enables the orq_item_check command without any pre-configured scope."
+commands.allow = ["orq_item_check"]
+
+[[permission]]
+identifier = "deny-orq-item-check"
+description = "Denies the orq_item_check command without any pre-configured scope."
+commands.deny = ["orq_item_check"]

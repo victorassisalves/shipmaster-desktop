@@ -329,3 +329,11 @@ ul{padding-left:18px;margin:6px 0} li{margin:3px 0}
 .board.byphase .kc.bad{box-shadow:inset 3px 0 0 var(--crit),var(--shadow)}
 .colstep{color:var(--c);display:inline-flex;align-items:center;gap:6px}
 .colstep::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--c)}
+/* shipmaster items 103 and 104: Pronto para o RED and Marcar como pronto, in the item's panel */
+.readycard{border-top:1px solid var(--line);padding-top:10px}
+.readylist{list-style:none;padding:0;margin:8px 0}
+.readylist li{padding:4px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.readylist li:last-child{border-bottom:0}
+.gaptext{white-space:pre-wrap}
+.readylist .gaptext{margin:3px 0 0 2px;color:var(--text2)}
+.markready{border-top:1px dashed var(--line);padding-top:8px}
