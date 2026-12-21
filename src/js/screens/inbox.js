@@ -1,7 +1,7 @@
 // @ts-check
 // Needs you: what waits for a person, from orq pending, in groups by who acts. A card says in
 // plain words what happened and what to do; orq's own text, the command, the evidence and the
-// item's notes are in its Details. And the app's one write: answering an entry with the choices its
+// item's notes are in its Details. And the app's first write: answering an entry with the choices its
 // `answers` lists (orq answer --json, orq item 082). A click asks for confirmation in the app,
 // showing the exact command; the backend checks the answer against the last pending again.
 import { html } from '../html.js';

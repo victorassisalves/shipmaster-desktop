@@ -30,7 +30,7 @@ export const newItemCommand = (c, n) =>
   cmd(
     c,
     'orq item new ' +
-      [pathOf(c.status, n.project) || '<projeto>', n.id || '<id>', n.slug || '<slug>'].map((a) => (/^<.+>$/.test(a) ? a : quote(a))).join(' ') +
+      [pathOf(c.status, n.project) || '<project>', n.id || '<id>', n.slug || '<slug>'].map((a) => (/^<.+>$/.test(a) ? a : quote(a))).join(' ') +
       ' --json',
   );
 
@@ -45,7 +45,9 @@ export const newItemButton = (c, project) =>
 /** The files the app wrote that the status does not list yet: the key, and what item new said. @param {Ctx} c */
 export function newFilesOut(c) {
   const listed = new Set(arr(c.status.entries).map((e) => obj(e).project + '/' + obj(e).item));
-  return [...(c.newFiles || new Map())].filter(([k, f]) => !listed.has(k) && (c.scope === 'all' || f.project === c.scope));
+  return [...(c.newFiles || new Map())].filter(
+    ([k, f]) => !listed.has(k) && pathOf(c.status, f.project) === f.path && (c.scope === 'all' || f.project === c.scope),
+  );
 }
 
 /** "Escritos pelo Novo item, fora do queue.toml": each file opens its panel. @param {Ctx} c */
@@ -81,7 +83,7 @@ export function newItemCard(c) {
     .map(obj)
     .filter((p) => typeof p.name === 'string' && (c.scope === 'all' || p.name === c.scope));
   return html`<div class="card mt12" data-newitem-card>
-    <div class="row"><h3 class="grow m0">${i.t('newitem.card_title')} ${src(i, cmd(c, 'orq item new <projeto> <id> <slug> --json'))}</h3></div>
+    <div class="row"><h3 class="grow m0">${i.t('newitem.card_title')} ${src(i, cmd(c, 'orq item new <project> <id> <slug> --json'))}</h3></div>
     <p class="small">${i.t('newitem.card_lead')}</p>
     <p class="small muted">${i.t('newitem.card_queue')}</p>
     ${newFilesList(c)}
@@ -103,7 +105,7 @@ export function newItemCard(c) {
  */
 export function newItemPanel(c, key) {
   const f = c.newFiles && c.newFiles.get(key);
-  if (!f || (c.scope !== 'all' && f.project !== c.scope)) return '';
+  if (!f || pathOf(c.status, f.project) !== f.path || (c.scope !== 'all' && f.project !== c.scope)) return '';
   const { i } = c;
   const row = (/** @type {string} */ label, /** @type {unknown} */ value) =>
     html`<div class="drow">
@@ -147,6 +149,9 @@ const CODE_LABEL = {
   item_write_failed: 'newitem.code.item_write_failed',
 };
 
+/** Outcomes after which the file may be there: shipmaster ran and its reply was not read in full. */
+const MAY_HAVE_WRITTEN = ['uncertain', 'timeout', 'failed', 'bad_json', 'too_large', 'output_held', 'wait_failed'];
+
 /** The form's messages (what is not valid, and a refusal), the part read aloud. @param {Ctx} c @param {NewItemForm} n */
 export function formMsgs(c, n) {
   const { i } = c;
@@ -162,13 +167,17 @@ export function formMsgs(c, n) {
     slugBad ? html`<p class="small warn-text" data-ni-bad="slug">${i.t('newitem.slug_bad')}</p>` : ''
   }${
     r
-      ? html`<div class="card confirm mt8" data-ni-refusal="${code}">
+      ? html`<div class="card mt8" data-ni-refusal="${code}">
           <b class="warn-text">${label}</b>
           ${code === 'item_id_taken' && files ? html`<p class="small m0">${i.t(files.includes(', ') ? 'newitem.taken_many' : 'newitem.taken_one', { files })}</p>` : ''}
-          <pre class="mono small break" lang="en" data-key="ni-refusal" tabindex="-1">${String(o.text || r.what || '')}</pre>
+          <pre class="mono small" lang="en" data-key="ni-refusal" tabindex="-1">${String(o.text || r.what || '')}</pre>
         </div>`
-      : n.out && o.kind !== 'ok'
-        ? html`<div class="mt8" data-ni-outcome>${outcomeCard(i, newItemCommand(c, n), n.out)}</div>`
+      : n.out
+        ? html`<div class="mt8" data-ni-outcome tabindex="-1">
+            ${o.kind === 'ok' ? html`<p class="small warn-text" data-ni-maybe>${i.t('newitem.bad_doc')}</p>` : ''}${
+              MAY_HAVE_WRITTEN.includes(String(o.kind)) ? html`<p class="small warn-text" data-ni-maybe>${i.t('newitem.maybe_written')}</p>` : ''
+            }${o.kind === 'ok' ? '' : outcomeCard(i, newItemCommand(c, n), n.out)}
+          </div>`
         : ''
   }`;
 }
@@ -185,7 +194,7 @@ export function formInfo(c, n) {
         : ''
     }
     <p class="small m0">${i.t('newitem.will_run')}</p>
-    <pre class="mono small break" data-ni-cmd>${newItemCommand(c, n)}</pre>
+    <pre class="mono small" data-ni-cmd>${newItemCommand(c, n)}</pre>
     <div class="attention small" data-ni-confirm><b>${i.t('newitem.warn_title')}</b> ${i.t('newitem.warn', { file })}</div>`;
 }
 
@@ -198,9 +207,9 @@ export function newItemForm(c, n) {
   return html`<div class="nibox" role="dialog" aria-modal="true" aria-labelledby="ni-title">
     <div class="row">
       <h2 id="ni-title" class="grow m0">${i.t('newitem.card_title')}</h2>
-      <button class="btn ghost" data-act="new-item-close" aria-label="${i.t('newitem.close')}">✕</button>
+      <button class="btn sm" data-act="new-item-close" ${n.busy ? 'disabled' : ''} aria-label="${i.t('newitem.close')}">✕</button>
     </div>
-    <p class="small muted">${src(i, cmd(c, 'orq item new <projeto> <id> <slug> --json'))} ${i.t('newitem.form_lead')}</p>
+    <p class="small muted">${src(i, cmd(c, 'orq item new <project> <id> <slug> --json'))} ${i.t('newitem.form_lead')}</p>
     <label class="field"
       ><span>${i.t('newitem.project')}</span
       ><select id="ni-project">
@@ -227,7 +236,7 @@ export function newItemForm(c, n) {
     <div id="ni-live" aria-live="polite">${formMsgs(c, n)}</div>
     <div id="ni-info">${formInfo(c, n)}</div>
     <div class="row mt12">
-      <span class="grow"></span><button class="btn" data-act="new-item-close">${i.t('newitem.cancel')}</button
+      <span class="grow"></span><button class="btn" data-act="new-item-close" ${n.busy ? 'disabled' : ''}>${i.t('newitem.cancel')}</button
       ><button class="btn primary" id="ni-run" data-act="new-item-run" ${formReady(c.status, n) && !n.busy ? '' : 'disabled'}>
         ${i.t(n.busy ? 'newitem.running' : 'newitem.run')}
       </button>

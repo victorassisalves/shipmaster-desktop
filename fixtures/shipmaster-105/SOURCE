@@ -2,9 +2,9 @@ Real output of shipmaster built from the orq repository's main at ae76b50 (item 
 release 0.51.0; it still prints "shipmaster 0.51.0"), on throwaway folders; probe-0.51.0 is the
 released 0.51.0. The script is janela-real/fixtures-105.sh in the session notes; its temporary
 folder is replaced here by <root>.
-- new-ok.json: `item new <root>/loja 160 a-person-starts-a-card --json` in a folder with no docs;
-  new-ok.md the file it wrote; new-ok-check.json the `item check` of it right after (not a git
-  checkout, so state_unknown and main_unread).
+- new-ok.json: `item new <root>/loja 160 a-person-starts-a-card --json` in a git checkout on main
+  with no docs; new-ok.md the file it wrote; new-ok-check.json the `item check` of it right after
+  (the file is untracked: state missing, blocked by not_ready and not_on_main).
 - taken-one.json, taken-many.json: item_id_taken with one and two files; session.json:
   item_in_agent_session (SHIPMASTER_SESSION set, empty); not-found.json: project_not_found;
   write-failed.json: item_write_failed (docs/items not writable); not-inside.json:

@@ -248,7 +248,7 @@ async fn orq_read(
     Ok(out)
 }
 
-/// The app's one write: answers a pending entry with `retry` or `hold` (`orq answer --json`),
+/// The app's first write: answers a pending entry with `retry` or `hold` (`orq answer --json`),
 /// only as the last good `orq pending` of that queue offers it (commands::answer_with). `note`:
 /// the text for the agent (orq item 145), passed to orq by standard input only.
 #[tauri::command]

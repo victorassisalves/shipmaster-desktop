@@ -1,16 +1,12 @@
 {
   "blocked_by": [
     {
-      "code": "state_unknown",
-      "text": "shipmaster cannot tell whether item 160 has started: git rev-parse failed: <root>/loja is not the top folder of a git checkout: fatal: not a git repository (or any of the parent directories): .git"
-    },
-    {
       "code": "not_ready",
       "text": "the card has 14 gaps"
     },
     {
-      "code": "main_unread",
-      "text": "main cannot be read: git ls-tree failed: exit 128: fatal: not a git repository (or any of the parent directories): .git"
+      "code": "not_on_main",
+      "text": "docs/items/item-160-a-person-starts-a-card.md is not on main; pull main first, and if it is still not there, land it by a PR, then check again"
     }
   ],
   "can_mark_ready": false,
@@ -20,8 +16,8 @@
   "lane": null,
   "main": {
     "base": "main",
-    "error": "git ls-tree failed: exit 128: fatal: not a git repository (or any of the parent directories): .git",
-    "file": null
+    "error": null,
+    "file": "missing"
   },
   "notes": [],
   "project": "<root>/loja",

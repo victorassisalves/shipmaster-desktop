@@ -21,7 +21,7 @@ import { arr, obj, quietWait } from './contract.js';
  * @typedef {{ project: string, id: string, slug: string, busy: boolean, out: unknown }} NewItemForm
  */
 /**
- * The app's one write, as the Inbox shows it: the queue answers go to, the answer being
+ * The app's first write, as the Inbox shows it: the queue answers go to, the answer being
  * confirmed or sent (`ask`), and the last one that did not go through (`last`).
  * `locked`: an answer may have reached orq, and no good pending read came since: buttons off.
  * `last.reread`: the pending read after it, under way, done or failed.

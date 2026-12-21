@@ -1,5 +1,5 @@
-//! Closed executor for `orq`: the reads `status`, `pending` and `report`, and the one write,
-//! `answer` (which commands::answer alone builds), always with `--json`, no shell, with a
+//! Closed executor for `orq`: the reads `status`, `pending` and `report`, and the writes,
+//! `answer` (which commands::answer alone builds) and `item new` (commands::item_new), always with `--json`, no shell, with a
 //! deadline per call, and the result classified for the front.
 //!
 //! Nothing here writes a file or runs any program other than the resolved `orq` binary; the
@@ -26,7 +26,7 @@ pub enum Sub {
     Status,
     Pending,
     Report,
-    /// `orq answer`, the app's one write. Never reached through [`Sub::parse`] (the reads'
+    /// `orq answer`, the app's first write. Never reached through [`Sub::parse`] (the reads'
     /// list): only [`build_answer_argv`] builds its call, after the app's own checks.
     Answer,
     /// `orq watch` (orq item 117), a read: an item's live agent events, a page at a time. Its

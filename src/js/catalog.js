@@ -375,7 +375,6 @@ const ptBR = {
   'newitem.card_lead':
     'Escreve o arquivo do item na forma da casa, com cada parte da ficha vazia; depois o shipmaster item check diz o que falta antes do RED. Você dá o id e o slug: não há próximo id, porque os ids se reservam nos planos antes de o arquivo existir.',
   'newitem.card_queue': 'O shipmaster não escreve o queue.toml: para o item entrar na fila, ponha-o numa lista. Título e pista vêm depois, no próprio arquivo.',
-  'newitem.pm_fills': 'PM preenche a ficha',
   'newitem.files': { one: 'Escrito pelo Novo item, fora do queue.toml: {n} arquivo', other: 'Escritos pelo Novo item, fora do queue.toml: {n} arquivos' },
   'newitem.files_hint': 'O shipmaster status só lista o que está no arquivo da fila. Abra um arquivo para ver o que falta antes do RED.',
   'newitem.form_lead':
@@ -400,6 +399,9 @@ const ptBR = {
   'newitem.running': 'Escrevendo…',
   'newitem.close': 'Fechar',
   'newitem.refused': 'O shipmaster recusou',
+  'newitem.maybe_written':
+    'O arquivo pode ter sido escrito. Veja docs/items no projeto antes de tentar de novo: se ele existe, o shipmaster vai responder que o id já tem arquivo.',
+  'newitem.bad_doc': 'O shipmaster terminou bem, mas a resposta não é o documento esperado: o arquivo pode ter sido escrito.',
   'newitem.taken_one': 'Já existe: {files}. Edite esse arquivo ou escolha outro id.',
   'newitem.taken_many': 'Já existem: {files}. Edite um desses arquivos ou escolha outro id.',
   'newitem.done': 'O shipmaster escreveu {file}, sem commit. Veja o que falta antes do RED.',
@@ -1526,7 +1528,6 @@ const en = {
     'Writes the item file in the house form, with every part of the card empty; then shipmaster item check says what is missing before the RED. You give the id and the slug: there is no next id, since ids are reserved in the plans before the file exists.',
   'newitem.card_queue':
     'shipmaster does not write queue.toml: for the item to join the queue, put it in a list. The title and the lane come later, in the file itself.',
-  'newitem.pm_fills': 'PM fills in the card',
   'newitem.files': { one: 'Written by New item, outside queue.toml: {n} file', other: 'Written by New item, outside queue.toml: {n} files' },
   'newitem.files_hint': 'shipmaster status lists only what is in the queue file. Open a file to see what is missing before the RED.',
   'newitem.form_lead':
@@ -1551,6 +1552,9 @@ const en = {
   'newitem.running': 'Writing…',
   'newitem.close': 'Close',
   'newitem.refused': 'shipmaster refused',
+  'newitem.maybe_written':
+    'The file may have been written. Look in docs/items in the project before trying again: if it is there, shipmaster will answer that the id already has a file.',
+  'newitem.bad_doc': 'shipmaster ended well, but its reply is not the expected document: the file may have been written.',
   'newitem.taken_one': 'Already there: {files}. Edit that file or choose another id.',
   'newitem.taken_many': 'Already there: {files}. Edit one of those files or choose another id.',
   'newitem.done': 'shipmaster wrote {file}, with no commit. See what is missing before the RED.',

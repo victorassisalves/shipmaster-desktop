@@ -254,7 +254,7 @@ export function createApp(env) {
   }
 
   /**
-   * The app's one write: `orq answer` through the backend, which checks it against the last
+   * The app's first write (the second is item new, shipmaster item 105): `orq answer` through the backend, which checks it against the last
    * good pending again (slot first, then the check) and runs orq on the queue file that
    * pending printed.
    *
@@ -950,7 +950,8 @@ export function createApp(env) {
     UI.noWatch = false;
     UI.checks.clear(); // another queue's projects
     UI.noCheck = false;
-    closeNewItem(false); // its projects belong to the old queue
+    closeNewItem(false, true); // its projects belong to the old queue
+    UI.newFiles.clear();
     UI.f = emptyFilter(); // another queue's areas and reasons mean nothing here
     UI.fOpen = null;
     const fq = /** @type {HTMLInputElement | null} */ (document.getElementById('fq'));
@@ -1129,7 +1130,7 @@ export function createApp(env) {
     if (open) add(open);
     // A file item new wrote, not in the status yet: its panel reads its check too.
     const wrote = !open && UI.detail ? UI.newFiles.get(UI.detail) : undefined;
-    if (wrote && pathOf(wrote.project)) out.push({ key: UI.detail || '', project: wrote.path, item: wrote.item });
+    if (wrote && pathOf(wrote.project) === wrote.path) out.push({ key: UI.detail || '', project: wrote.path, item: wrote.item });
     if (UI.view === 'board') for (const e of entries) if (wantsCheck(e, itemOf(status, e.project, e.item))) add(e);
     return out;
   }
@@ -1172,8 +1173,8 @@ export function createApp(env) {
     if (f) f.focus();
   }
   /** Closes the form, with the focus back on the button that opened it. */
-  function closeNewItem(focus = true) {
-    if (!UI.ni) return;
+  function closeNewItem(focus = true, force = false) {
+    if (!UI.ni || (UI.ni.busy && !force)) return; // a write that runs ends first: its result is never lost
     const project = UI.ni.project;
     UI.ni = null;
     const w = document.getElementById('niwrap');
@@ -1214,13 +1215,14 @@ export function createApp(env) {
     n.busy = true;
     n.out = null;
     niLive();
+    for (const b of /** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll('#niwrap [data-act="new-item-close"]'))) b.disabled = true;
     let out;
     try {
       out = await env.invoke('orq_item_new', { project: path, item: n.id, slug: n.slug });
     } catch (err) {
       out = { kind: 'failed', exit: null, stderr: String(err) };
     }
-    if (UI.ni !== n || sched.state.queue !== queue) return; // closed, or another queue opened
+    if (UI.ni !== n || sched.state.queue !== queue) return; // another queue opened: its projects are gone
     n.busy = false;
     const o = obj(out);
     const d = o.kind === 'ok' && !docProblem('item-new', o.doc) ? obj(o.doc) : null;
@@ -1228,6 +1230,8 @@ export function createApp(env) {
       n.out = out;
       niLive();
       const r = /** @type {HTMLElement | null} */ (document.querySelector('#ni-live [data-key="ni-refusal"], #ni-live [data-ni-outcome]'));
+      const x = /** @type {NodeListOf<HTMLButtonElement>} */ (document.querySelectorAll('#niwrap [data-act="new-item-close"]'));
+      for (const b of x) b.disabled = false;
       if (r) r.focus();
       return;
     }
