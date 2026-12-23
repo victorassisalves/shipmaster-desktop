@@ -4,7 +4,7 @@
 // optional) or as a change asked for before the merge (item 147). The note, its drafts and the notes already sent live in
 // memory only: never in storage, never in the log. What became of a message is for orq status to
 // say (`message`, orq item 149); without that key, the app knows only that it was sent.
-import { VERDICTS, acceptsMessage, arr, changeLost, obj, refusalHead, takesVerdict } from './contract.js';
+import { VERDICTS, acceptsMessage, arr, changeLost, obj, prMerged, refusalHead, takesVerdict } from './contract.js';
 
 /** Most bytes of UTF-8 a note has (orq item 145's frozen interface). */
 export const NOTE_BYTES = 8192;
@@ -39,7 +39,7 @@ export const emptyNotes = () => ({ open: null, drafts: new Map(), sent: [], text
  * PR can no longer take.
  * @param {Answerable | null | undefined} pe
  */
-export const takesNote = (pe) => !!pe && !pe.merged && !changeLost(pe) && !takesVerdict(pe) && acceptsMessage(pe, 'retry');
+export const takesNote = (pe) => !!pe && !pe.merged && !changeLost(pe) && !takesVerdict(pe) && !prMerged(pe) && acceptsMessage(pe, 'retry');
 /** Whether a change can be asked for on the PR that waits for the merge (orq item 147). @param {Answerable | null | undefined} pe */
 export const takesChange = (pe) => !!pe && !pe.merged && !changeLost(pe) && acceptsMessage(pe, 'change');
 /** What the box is for on this entry; null: it takes no message. @param {Answerable | null | undefined} pe @returns {Mode | null} */

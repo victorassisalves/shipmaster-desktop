@@ -621,13 +621,49 @@ export function prNewHead(pe) {
 }
 
 /**
- * Where the step is the refusal's `Next:` and the entry's `next` is the general text of `ok_end`:
- * the fix cap, the second PR and the new commit, before the merge. Not the closed PR: its two Next
- * lines do not apply ("does not resume", and `shipcraft pr`, which opens another PR on a closed one),
- * and the general `next` is what holds once the PR is reopened.
+ * shipmaster item 157: the resumed run found the PR merged, but at another commit (step 5). A retry
+ * refuses again: the person acts. @param {Answerable} pe @returns {{ n: number, again: true } | null}
+ */
+export function prMerged(pe) {
+  const w = prStop(pe) && refusedWhat(pe);
+  const m = w ? /^PR #(\d+) for \S+ is merged, not open$/.exec(w) : null;
+  return m ? { n: Number(m[1]), again: true } : null;
+}
+
+/**
+ * shipmaster item 157: the refusal's Next line is a step that fits the PR's state. With 0.51.0 it
+ * sends the person to `shipcraft pr`, which opens a second PR on a merged or closed one.
  * @param {Answerable} pe
  */
-export const ownNext = (pe) => (prStop(pe) && (capRefused(pe) || secondPr(pe) || prNewHead(pe)) ? refusalNext(pe) : null);
+export const safeNext = (pe) => (refusalNext(pe) || '').includes('never run shipcraft pr');
+
+/**
+ * shipmaster item 158: the item stopped at the PR stage and its worktree was removed. The queue
+ * never starts an item without its folder, so the entry takes no message (`accepts` empty) and a
+ * retry does nothing; the step is its command, which makes the folder again from the branch.
+ * @param {Answerable & { item?: unknown, evidence?: unknown }} pe
+ */
+export const noTreeStop = (pe) =>
+  prStop(pe) &&
+  pe.item != null &&
+  Array.isArray(pe.accepts) &&
+  pe.accepts.length === 0 &&
+  obj(/** @type {Record<string, unknown> | null} */ (pe.evidence)).worktree === null;
+
+/**
+ * Where the step is the refusal's `Next:` and the entry's `next` is the general text of `ok_end`:
+ * the fix cap, the second PR and the new commit, before the merge. Since shipmaster item 157, also
+ * the PR merged at another commit and the PR still closed, when the Next line is the safe one. With
+ * 0.51.0 the closed PR's Next lines do not apply ("does not resume", and `shipcraft pr`, which opens
+ * another PR on a closed one), and the general `next` is what holds once the PR is reopened.
+ * @param {Answerable} pe
+ */
+export const ownNext = (pe) => {
+  if (!prStop(pe)) return null;
+  const pc = prClosed(pe);
+  const safe = safeNext(pe) && (prMerged(pe) || (pc && pc.again));
+  return capRefused(pe) || secondPr(pe) || prNewHead(pe) || safe ? refusalNext(pe) : null;
+};
 
 /** Whether a person can judge the reported test here (orq item 146): both verdicts, or none. @param {Answerable | null | undefined} pe */
 export const takesVerdict = (pe) => !!pe && !pe.merged && !changeLost(pe) && VERDICTS.every((v) => acceptsMessage(pe, v));
@@ -647,7 +683,8 @@ export function offeredAnswers(entry) {
   if (!entry || !Array.isArray(entry.answers)) return null;
   const known = entry.answers.filter((c) => typeof c === 'string' && PLAIN_CHOICES.includes(c)).map(String);
   if (changeLost(entry)) return changeReopen(entry) ? known.filter((c) => c === 'retry') : [];
-  return takesVerdict(entry) ? known.filter((c) => c !== 'retry') : known;
+  // shipmaster items 157 and 158: a retry refuses again on a PR merged elsewhere, and the queue never starts an item without its folder.
+  return takesVerdict(entry) || prMerged(entry) || noTreeStop(entry) ? known.filter((c) => c !== 'retry') : known;
 }
 
 /** Board columns, by orq status's state and reason. An unknown state goes to "other". */

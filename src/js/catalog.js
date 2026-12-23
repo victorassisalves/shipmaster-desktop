@@ -989,6 +989,21 @@ const ptBR = {
     'A recusa diz que o run não retoma: isso vale para o run que parou; com o PR reaberto, "Tentar de novo" volta à espera. Não rode o shipcraft pr com o PR fechado: ele abre outro PR.',
   'plain.pr_closed_next': 'A recusa manda rodar o shipcraft pr de novo: não faça isso com o PR fechado, porque ele abre outro PR.',
   'plain.pr_new_head': 'O PR #{pr} tem um commit que o shipmaster não julgou.',
+  'plain.pr_closed_next_safe': 'Se não for reabrir o PR, a recusa diz como começar o item de novo. Não rode o shipcraft pr: ele abre outro PR.',
+  'plain.pr_new_head_do_safe':
+    'O commit {commit} chegou ao PR depois da última leitura do CI e da revisão. Siga o passo da recusa: olhe o PR e, se o commit tiver trabalho que falta, junte os dois à mão; depois do merge, remova a pasta e encerre o item. Não rode o shipcraft pr. Se o commit não devia estar lá, tire-o do PR e clique em "Tentar de novo". Com esse commit no PR, "Tentar de novo" para de novo aqui.',
+  'plain.pr_merged': 'O PR #{pr} já foi mesclado, mas noutro commit.',
+  'plain.pr_merged_do_safe':
+    'Siga o passo da recusa: guarde o trabalho que o PR não levou, se ainda o quiser, remova a pasta do item e encerre o item com o comando que ela dá. "Tentar de novo" pararia de novo aqui.',
+  'plain.pr_merged_do':
+    'Não rode o shipcraft pr que a recusa sugere: com o PR mesclado, ele abre outro PR. Guarde o trabalho que o PR não levou, se ainda o quiser, remova a pasta do item e encerre o item com shipmaster close e --pr={pr}. "Tentar de novo" pararia de novo aqui.',
+  'plain.no_tree': 'O código ficou pronto, mas a pasta do item foi removida.',
+  'plain.no_tree_do':
+    'Copie e rode o comando: ele recria a pasta a partir da branch e retoma o item. A fila não começa um item sem a pasta, então "Tentar de novo" não serve aqui.',
+  'plain.no_tree_do_change':
+    'Copie e rode o comando: ele recria a pasta a partir da branch e retoma o item, enviando o ajuste se ele não estiver no PR. A fila não começa um item sem a pasta, então "Tentar de novo" não serve aqui.',
+  'inbox.no_retry_tree': 'Sem "Tentar de novo": o pending aceita, mas a fila não começa um item sem a pasta. O passo é o comando.',
+  'inbox.next_general_reopen': 'vale depois de reabrir o PR',
   'plain.pr_new_head_do':
     'O commit {commit} chegou ao PR depois da última leitura do CI e da revisão. Siga a linha Next da recusa: rode o shipcraft pr na branch do item e mescle você mesmo. Se o commit não devia estar lá, tire-o do PR e clique em "Tentar de novo". Com esse commit no PR, "Tentar de novo" para de novo aqui.',
   'note.fate_ask_again_change':
@@ -2142,6 +2157,21 @@ const en = {
     'The refusal says the run does not resume: that is about the run that stopped; with the PR reopened, "Retry" goes back to the wait. Do not run shipcraft pr while the PR is closed: it opens another PR.',
   'plain.pr_closed_next': 'The refusal says to run shipcraft pr again: do not do that while the PR is closed, because it opens another PR.',
   'plain.pr_new_head': 'PR #{pr} has a commit shipmaster did not judge.',
+  'plain.pr_closed_next_safe': 'If you will not reopen the PR, the refusal says how to start the item over. Do not run shipcraft pr: it opens another PR.',
+  'plain.pr_new_head_do_safe':
+    'Commit {commit} reached the PR after the last read of CI and review. Follow the refusal\'s step: look at the PR and, if the commit holds work that is missing, put the two together by hand; after the merge, remove the folder and end the item. Do not run shipcraft pr. If the commit should not be there, take it off the PR and click "Retry". With that commit on the PR, "Retry" stops here again.',
+  'plain.pr_merged': 'PR #{pr} was already merged, but at another commit.',
+  'plain.pr_merged_do_safe':
+    'Follow the refusal\'s step: keep the work the PR did not take, if you still want it, remove the item\'s folder and end the item with the command it gives. "Retry" would stop here again.',
+  'plain.pr_merged_do':
+    'Do not run the shipcraft pr the refusal suggests: with the PR merged, it opens another PR. Keep the work the PR did not take, if you still want it, remove the item\'s folder and end the item with shipmaster close and --pr={pr}. "Retry" would stop here again.',
+  'plain.no_tree': "The code is ready, but the item's folder was removed.",
+  'plain.no_tree_do':
+    'Copy and run the command: it makes the folder again from the branch and resumes the item. The queue never starts an item without its folder, so "Retry" does not help here.',
+  'plain.no_tree_do_change':
+    'Copy and run the command: it makes the folder again from the branch and resumes the item, pushing the change if it is not on the PR. The queue never starts an item without its folder, so "Retry" does not help here.',
+  'inbox.no_retry_tree': 'No "Retry": the pending accepts it, but the queue never starts an item without its folder. The step is the command.',
+  'inbox.next_general_reopen': 'holds once the PR is reopened',
   'plain.pr_new_head_do':
     'Commit {commit} reached the PR after the last read of CI and review. Follow the refusal\'s Next line: run shipcraft pr on the item\'s branch and merge it yourself. If the commit should not be there, take it off the PR and click "Retry". With that commit on the PR, "Retry" stops here again.',
   'note.fate_ask_again_change':

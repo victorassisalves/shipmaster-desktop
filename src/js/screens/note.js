@@ -6,7 +6,7 @@
 // never "delivered". The same box decides about a reported test (orq item 146) and asks for a
 // change on a PR that waits for the merge (item 147); both approved on 2026-12-17.
 import { html, raw } from '../html.js';
-import { VERDICTS, arr, obj, actionCode, changeLost, changeUnread, prClosed, prNewHead, secondPr, takesVerdict } from '../contract.js';
+import { VERDICTS, arr, obj, actionCode, changeLost, changeUnread, noTreeStop, prClosed, prMerged, prNewHead, secondPr, takesVerdict } from '../contract.js';
 import { cmd, itemOf, titleOf, nameOf, quote, inScope } from '../ui.js';
 import { pendingPasses } from '../filters.js';
 import {
@@ -66,7 +66,7 @@ export function noteButton(c, pe) {
   const st = c.answer;
   const off = !!(st && (st.session || st.locked || (st.ask && st.ask.phase === 'busy')));
   return html`<button
-      class="btn sm ${mode === 'change' || changeUnread(pe) || prClosed(pe) || prNewHead(pe) ? '' : 'primary'}"
+      class="btn sm ${mode === 'change' || changeUnread(pe) || prClosed(pe) || prNewHead(pe) || prMerged(pe) ? '' : 'primary'}"
       data-act="${again ? 'note-reuse' : 'note-open'}"
       data-v="${pe.id}"
       data-key="note-open-${pe.id}"
@@ -203,7 +203,7 @@ export function noteBox(c, pe) {
  * @param {Pe} pe @returns {'you' | 'agent' | 'delivered'}
  */
 export const whoOf = (pe) =>
-  changeLost(pe) || secondPr(pe) || prClosed(pe) || prNewHead(pe)
+  changeLost(pe) || secondPr(pe) || prClosed(pe) || prNewHead(pe) || prMerged(pe) || noTreeStop(pe)
     ? 'you'
     : pe.merged
       ? 'delivered'

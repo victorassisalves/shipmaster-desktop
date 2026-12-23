@@ -15,7 +15,10 @@ import {
   offeredAnswers,
   ownNext,
   prClosed,
+  prMerged,
   prNewHead,
+  noTreeStop,
+  safeNext,
   refusalHead,
   safeUrl,
   secondPr,
@@ -98,11 +101,24 @@ function plainOf(c, pe) {
       [
         i.t(changeUnread(pe) ? 'plain.pr_closed_do_change' : 'plain.pr_closed_do', { pr: pc.n }),
         i.t('plain.pr_closed_stops'),
-        i.t(pc.again ? 'plain.pr_closed_next' : 'plain.pr_closed_first'),
+        i.t(pc.again ? (safeNext(pe) ? 'plain.pr_closed_next_safe' : 'plain.pr_closed_next') : 'plain.pr_closed_first'),
       ].join(' '),
     ];
   const nh = prNewHead(pe);
-  if (nh) return [i.t('plain.pr_new_head', { pr: nh.n }), i.t('plain.pr_new_head_do', { commit: nh.x.slice(0, 12) })];
+  if (nh)
+    return [
+      i.t('plain.pr_new_head', { pr: nh.n }),
+      i.t(nh.again && safeNext(pe) ? 'plain.pr_new_head_do_safe' : 'plain.pr_new_head_do', { commit: nh.x.slice(0, 12) }),
+    ];
+  // shipmaster item 157: the PR merged at another commit; a retry refuses again.
+  const pm = prMerged(pe);
+  if (pm) return [i.t('plain.pr_merged', { pr: pm.n }), i.t(safeNext(pe) ? 'plain.pr_merged_do_safe' : 'plain.pr_merged_do', { pr: pm.n })];
+  // shipmaster item 158: the worktree was removed with the PR open; the command makes it again.
+  if (noTreeStop(pe))
+    return [
+      i.t('plain.no_tree'),
+      (changeUnread(pe) ? i.t('plain.change_unread_do') + ' ' : '') + i.t(changeUnread(pe) ? 'plain.no_tree_do_change' : 'plain.no_tree_do'),
+    ];
   if (changeUnread(pe))
     return [
       i.t('plain.change_unread'),
@@ -199,7 +215,7 @@ function prRows(c, pe) {
     return html`${row(sp.to, sp.url, 'inbox.pr_new')}${row(sp.from, old, 'inbox.pr_old')}`;
   }
   if (pe.pr) return row(obj(pe.pr).number, obj(pe.pr).url, '');
-  const pc = prClosed(pe) || prNewHead(pe);
+  const pc = prClosed(pe) || prNewHead(pe) || prMerged(pe);
   if (!pc) return '';
   const k = prKnown(c, pe, pc.n);
   const url = k.url || ('url' in pc ? pc.url : null);
@@ -211,7 +227,7 @@ function prLink(c, pe) {
   const { i } = c;
   const sp = secondPr(pe);
   const pc = !sp && prClosed(pe);
-  const nh = !sp && !pc && prNewHead(pe);
+  const nh = !sp && !pc && (prNewHead(pe) || prMerged(pe));
   const [n, url, label] = sp
     ? [sp.to, sp.url, 'inbox.copy_pr']
     : pc
@@ -237,7 +253,9 @@ function nextRows(c, pe, next) {
     </div>
     <div class="mt4 muted" data-next="general">
       <b>${i.t('inbox.next_general')}</b>
-      ${i.t('ui.paren_tight', { x: sp ? i.t('inbox.next_general_second', { pr: sp.from }) : i.t('inbox.next_general_cap') })}:
+      ${i.t('ui.paren_tight', {
+        x: sp ? i.t('inbox.next_general_second', { pr: sp.from }) : prClosed(pe) ? i.t('inbox.next_general_reopen') : i.t('inbox.next_general_cap'),
+      })}:
       <span class="mono" lang="en">${pe.next}</span>
     </div>`;
 }
@@ -259,7 +277,8 @@ function card(c, pe) {
   const verdict = takesVerdict(pe);
   // Never the run command on a merged entry: it can start a session on merged work. None where
   // the refusal alone says what to do.
-  const command = lost ? '' : pe.merged ? closeCommand(c, pe) : obj(pe.command).text;
+  // shipmaster item 157: on a PR merged elsewhere the run command only refuses again; the refusal says the step.
+  const command = lost || prMerged(pe) ? '' : pe.merged ? closeCommand(c, pe) : obj(pe.command).text;
   // A held merged entry keeps the `next` of its run command, which no longer applies. Since orq
   // item 151 the `next` of a change the PR did not take sends to the refusal: shown with it.
   const next = pe.merged && pe.action !== 'close' && !lost ? '' : pe.next;
@@ -319,7 +338,11 @@ function card(c, pe) {
               ? '' // the note's box has it, beside the send; inside an agent session no box opens
               : copy('inbox.copy_ask', askAgent(c, pe))
             : command && !verdict
-              ? copy('inbox.copy', command)
+              ? noTreeStop(pe)
+                ? html`<button class="btn sm primary" data-act="copy" data-v="${command}" data-key="inbox.copy-${pe.id}" data-copy-main>
+                    ${i.t('inbox.copy')}
+                  </button>`
+                : copy('inbox.copy', command)
               : ''
       }
       ${pe.item != null && inStatus ? html`<button class="btn sm" data-act="detail" data-v="${key}" data-key="open-${pe.id}">${i.t('inbox.open_item')}</button>` : ''}
@@ -336,7 +359,7 @@ function card(c, pe) {
       ${
         command
           ? html`<div class="row mt6"><code class="mono grow break" data-command>${command}</code>${who === 'agent' ? copy('inbox.copy', command) : ''}</div>`
-          : action === 'merge' || lost
+          : action === 'merge' || lost || prMerged(pe)
             ? ''
             : html`<div class="muted mt4">${i.t('inbox.no_command')}</div>`
       }
@@ -455,7 +478,9 @@ function answerControls(c, pe) {
       : '';
   const last = st && st.last && !st.last.note && st.last.id === id ? lastAnswer(c, st.last, file) : '';
   const lockNote = locked && !last ? html`<p class="small muted mt4" data-locked>${i.t('answer.locked')}</p>` : '';
-  return html`${offered.length ? html`<div class="row mt6" data-answers>${offered.map(button)}</div>` : ''}${confirm}${last}${lockNote}`;
+  // shipmaster item 158: the pending offers a retry, but the queue never starts an item without its folder.
+  const why = noTreeStop(pe) && arr(pe.answers).includes('retry') ? html`<p class="small muted mt4" data-noretry>${i.t('inbox.no_retry_tree')}</p>` : '';
+  return html`${offered.length ? html`<div class="row mt6" data-answers>${offered.map(button)}</div>` : ''}${why}${confirm}${last}${lockNote}`;
 }
 
 /** What the pending read after an answer found. */
